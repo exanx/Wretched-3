@@ -206,23 +206,29 @@ export const CamcorderHUD: React.FC<CamcorderHUDProps> = ({
 
                 <div className="font-mono-osd text-[10px] sm:text-xs leading-tight text-[#D1D5DB] break-words">
                   <span className="text-[#F59E0B]">
-                    {hud.zone === 'ward_01'
-                      ? 'WRETCHWOOD · WARD 01'
-                      : hud.zone === 'ward_02'
-                        ? 'WRETCHWOOD · WARD 02'
-                        : hud.zone === 'prison'
-                          ? 'WRETCHWOOD · DETENTION'
-                          : hud.zone === 'autopsy'
-                            ? 'WRETCHWOOD · OR & ROOM Z'
-                            : hud.zone === 'mortuary'
-                              ? 'WRETCHWOOD · MORTUARY'
-                              : hud.zone === 'basement'
-                                ? 'WRETCHWOOD · BASEMENT'
-                                : hud.zone === 'second_floor'
-                                  ? 'WRETCHWOOD · 2F'
-                                  : hud.zone === 'mental_ward'
-                                    ? 'WRETCHWOOD · PSYCH 2A/2B'
-                                    : 'WRETCHWOOD · 1F'}
+                    {hud.zone === 'forensic_wing'
+                      ? 'WRETCHWOOD · FORENSICS'
+                      : hud.zone === 'inpatient_wing'
+                        ? 'WRETCHWOOD · INPATIENT'
+                        : hud.zone === 'ward_01'
+                          ? 'WRETCHWOOD · WARD 01'
+                          : hud.zone === 'ward_02'
+                            ? 'WRETCHWOOD · WARD 02'
+                            : hud.zone === 'prison'
+                              ? 'WRETCHWOOD · DETENTION'
+                              : hud.zone === 'autopsy'
+                                ? 'WRETCHWOOD · OR & ROOM Z'
+                                : hud.zone === 'mortuary'
+                                  ? 'WRETCHWOOD · MORTUARY'
+                                  : hud.zone === 'basement'
+                                    ? 'WRETCHWOOD · BASEMENT'
+                                    : hud.zone === 'basement_service'
+                                      ? 'WRETCHWOOD · B1-EAST'
+                                      : hud.zone === 'second_floor'
+                                        ? 'WRETCHWOOD · 2F'
+                                        : hud.zone === 'mental_ward'
+                                          ? 'WRETCHWOOD · PSYCH 2A/2B'
+                                          : 'WRETCHWOOD · FLOOR 1F'}
                   </span>{' '}
                   · {hud.areaLabel} · {DIFFICULTY_CONFIG[hud.difficulty].label.toUpperCase()}
                 </div>

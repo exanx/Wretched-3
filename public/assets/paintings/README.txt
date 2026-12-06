@@ -16,7 +16,7 @@ Locations by number:
   08 - 09 : Floor 1X Walled Triage & Admissions Room
   10 - 11 : Floor 1X West & East Outpatient Corridors
   12 - 17 : Floor 1X North-West Inpatient Wing, Concourse & Private Nursing Corridor
-  18      : Floor 1X Restricted North Forensic Spine
+  18      : Standalone Restricted Forensic Wing (Main Tiled Spine)
   19 - 20 : Ward 01 (Male)
   21 - 22 : Ward 02 (Female)
   23 - 26 : Floor 1X Private Nursing Suites 1–4

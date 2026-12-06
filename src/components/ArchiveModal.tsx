@@ -17,9 +17,9 @@ interface ArchiveModalProps {
 }
 
 const WING_WARPS: Array<{ id: FloorWingWarpId; label: string }> = [
-  { id: 'entrance', label: 'Entrance' },
-  { id: 'doctor_rooms', label: 'Doctor Rms' },
-  { id: 'patient_wing', label: 'Patients 1-8' },
+  { id: 'entrance', label: 'Grand Lobby' },
+  { id: 'doctor_rooms', label: 'Clinical Hub' },
+  { id: 'patient_wing', label: 'Patients 1-12' },
   { id: 'private_nursing', label: 'Priv Suites' },
   { id: 'forensic_spine', label: 'Forensics' },
   { id: 'ward1', label: 'Ward 01' },
@@ -29,6 +29,7 @@ const WING_WARPS: Array<{ id: FloorWingWarpId; label: string }> = [
   { id: 'autopsy', label: 'OR & Rm Z' },
   { id: 'cold_storage', label: 'Cold Stor' },
   { id: 'basement', label: 'Basement' },
+  { id: 'basement_service', label: 'Service B1' },
   { id: 'second_floor', label: '2F Admin' },
   { id: 'second_floor_psych', label: '2F Rm 204' },
   { id: 'second_floor_wards', label: 'Psych Wing' },
@@ -37,24 +38,19 @@ const WING_WARPS: Array<{ id: FloorWingWarpId; label: string }> = [
 
 const WING_DIRECTORY = [
   {
-    name: '1F Grand Lobby, Glass Triage & Outpatient Clinics',
-    sector: 'Floor 1F · South Outpatient Core',
-    detail: 'Expanded Waiting Hall, Men’s & Women’s Restrooms, Security Office, Staff Lockers B-12 (Crucifix), Stretcher Elevator Vestibule, walled Triage & Admissions with glass teller panes (OPD Key), OPD Exam Suite, Nurses’ Station (Restricted Wing Key), and Outpatient Pharmacy.',
+    name: 'Standalone First Floor Core — Grand Lobby & Clinical Hub',
+    sector: 'Standalone Hub Zone · Floor 1F',
+    detail: 'Unified open-plan 1F hub connecting the 3×2 Waiting Hall, Public Restrooms, Security, Staff Lockers B-12 (Crucifix), and 2F Elevator directly to clear-glass Triage & Admissions (OPD Key), OPD Exam Suite, Nurses’ Station (Restricted Wing Key), Pharmacy, Medicine Storage 01, Blood & X-Ray Lab, Doctor Rooms 1–4, Cast & Vitals, Doctors’ Lounge, Rear Foyer, and Power & Utility Plant (Basement stairs).',
   },
   {
-    name: 'Clinical Suites, Cast & Vitals, Doctors’ Lounge & Rear Foyer',
-    sector: 'Floor 1F · Central Outpatient & Clinical Spine',
-    detail: 'Medicine Storage Room 01 (30A & 20A Fuses + Autopsy Key), Blood & X-Ray Lab, Doctor Consultation Rooms 1–4, relocated Cast & Vitals Clinic, Rear Doctor Foyer (Service Breaker Cabinet), and Doctors’ Lounge & Clinical Charting Room.',
+    name: 'Standalone Expanded Inpatient & Nursing Care Wing',
+    sector: 'Standalone Zone · North-West Care Complex (Ivory Plaster)',
+    detail: 'Entered via the NW Access Vestibule double doors: Clean Linen, Soiled Utility, Central Inpatient Nursing Station, Shared Bath, General Patient Rooms 1–12 (Prisoner Key in Room 7), Private Nursing Suites 1–4 with En-Suite Baths, Physical Therapy & Rehab, Family Visiting Lounge, and Respiratory Isolation Suite.',
   },
   {
-    name: 'Separate NW Inpatient & Private Nursing Wings',
-    sector: 'Floor 1F · North-West Care Complex',
-    detail: 'Isolated from Forensics via the NW Access Corridor: Clean Linen, Soiled Utility, Central Inpatient Nursing Station at the T-junction, Patient Wing Shared Bath & Shower, General Patient Rooms 1–8 (Prisoner Key in Room 7), and Private Nursing Suites 1–4 with En-Suite Baths.',
-  },
-  {
-    name: 'Separate Restricted NE Forensic & Detention Wing',
-    sector: 'Floor 1F · North-East Behind Breaker Door',
-    detail: 'Sealed behind the Rear Foyer Forensic Double Doors (Breaker + Key): North Forensic Spine, Coroner’s Office, Evidence Vault, Body Intake Bay, Detention Security Vestibule, Mortuary 01, and Private OR / Room Z (Keypad 4812).',
+    name: 'Standalone Restricted Forensic & Detention Wing',
+    sector: 'Standalone Zone · Via Rear Foyer Portal (Lab Tile)',
+    detail: 'Independent steel-gray tiled pavilion reached through the locked Rear Foyer portal (Breaker + Restricted Wing Key): Airlock & Security Vestibule housing the large Staff Service / Freight Elevator to Sub-Level B1-East, Forensic Spine, Coroner’s Office, Evidence Vault, Body Intake Bay, Detention Vestibule, Mortuary 01, and Private OR / Room Z (Keypad 4812).',
   },
   {
     name: 'Floor 2F · Room 204 & Supt. Executive Suite',
@@ -68,8 +64,13 @@ const WING_DIRECTORY = [
   },
   {
     name: 'Basement Boiler Wall, Thorne Lab & Mortuary Ash Pit',
-    sector: 'Sub-Level & Restricted Mortuary',
-    detail: 'East Utility Plant stairs descend to the Boiler Room bricked-up 1978 wall (Marbas climax) & Dr. Thorne’s Hidden Lab; Mortuary 01 holds Cold Storage (Exit Key) and the Sealed Ash Pit Crawlspace.',
+    sector: 'Sub-Level B1-West & Restricted Mortuary',
+    detail: 'Entered via the metal staff doors into the East Power & Utility Plant: 16-step stairs descend to the Boiler Room bricked-up 1978 wall (Marbas climax) & Dr. Thorne’s Hidden Lab; Mortuary 01 holds Cold Storage (Exit Key) and the Sealed Ash Pit Crawlspace.',
+  },
+  {
+    name: 'Sub-Level B1-East · Central Supply & Freight Annex',
+    sector: 'Sub-Level B1-East · Isolated Staff Annex',
+    detail: 'Reached exclusively via the large Staff Service / Freight Elevator inside the Forensic Wing Airlock (requires Backup Generator power). Completely isolated from the Boiler Plant by the sealed 1974 concrete bulkhead; houses Bulk Supply, Microfilm Vault, Street Dock, Switchgear, Break Alcove, and Flooded Sump.',
   },
 ];
 

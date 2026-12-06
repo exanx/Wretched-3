@@ -1,11 +1,14 @@
 export type ZoneId =
   | 'first_floor'
+  | 'inpatient_wing'
+  | 'forensic_wing'
   | 'second_floor'
   | 'mental_ward'
   | 'ward_01'
   | 'ward_02'
   | 'prison'
   | 'basement'
+  | 'basement_service'
   | 'autopsy'
   | 'mortuary';
 

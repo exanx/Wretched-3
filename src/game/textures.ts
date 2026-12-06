@@ -22,6 +22,12 @@ export interface ProceduralTextureSet {
   ceilingAcousticTile: THREE.CanvasTexture;
   ceilingConcreteSlab: THREE.CanvasTexture;
   ceilingWoodPlank: THREE.CanvasTexture;
+  ceilingLobbyCoffered: THREE.CanvasTexture;
+  ceilingIvoryPlaster: THREE.CanvasTexture;
+  ceilingSanitaryTile: THREE.CanvasTexture;
+  ceilingForensicSteel: THREE.CanvasTexture;
+  ceilingTealPlaster: THREE.CanvasTexture;
+  ceilingWardPlaster: THREE.CanvasTexture;
   prisonCinderblockWall: THREE.CanvasTexture;
   prisonJointedConcreteFloor: THREE.CanvasTexture;
   sageWallBump: THREE.CanvasTexture;
@@ -40,6 +46,11 @@ export interface ProceduralTextureSet {
   paddedCellWall: THREE.CanvasTexture;
   agedLiftLaminate: THREE.CanvasTexture;
   ribbedLiftFloor: THREE.CanvasTexture;
+  inpatientIvoryWall: THREE.CanvasTexture;
+  inpatientIvoryBump: THREE.CanvasTexture;
+  forensicLabTile: THREE.CanvasTexture;
+  forensicLabTileBump: THREE.CanvasTexture;
+  forensicLabTileRoughness: THREE.CanvasTexture;
   dispose: () => void;
 }
 
@@ -694,6 +705,258 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   }
   const ceilingConcreteSlab = finalizeTexture(ccC, 1, 1, maxAnisotropy);
 
+  // 16b. Warm Coffered Cream Plaster Ceiling (Grand Lobby & Entrance)
+  const [lcC, lcCtx] = makeCanvas(512, 512);
+  lcCtx.fillStyle = '#c8c0ae';
+  lcCtx.fillRect(0, 0, 512, 512);
+  for (let cy = 0; cy < 2; cy++) {
+    for (let cx = 0; cx < 2; cx++) {
+      const bx = cx * 256;
+      const by = cy * 256;
+      // Outer raised molding beam
+      lcCtx.fillStyle = '#cfc7b5';
+      lcCtx.fillRect(bx, by, 256, 256);
+      lcCtx.strokeStyle = 'rgba(72,64,50,0.45)';
+      lcCtx.lineWidth = 4;
+      lcCtx.strokeRect(bx + 18, by + 18, 220, 220);
+      // Inner recessed coffer panel
+      lcCtx.fillStyle = '#bfb6a2';
+      lcCtx.fillRect(bx + 26, by + 26, 204, 204);
+      // Subtle inset highlight & bevel shadow
+      lcCtx.strokeStyle = 'rgba(245,238,224,0.38)';
+      lcCtx.lineWidth = 2;
+      lcCtx.strokeRect(bx + 32, by + 32, 192, 192);
+      lcCtx.strokeStyle = 'rgba(84,74,58,0.28)';
+      lcCtx.lineWidth = 2;
+      lcCtx.strokeRect(bx + 2, by + 2, 252, 252);
+    }
+  }
+  for (let i = 0; i < 3200; i++) {
+    const v = 165 + Math.floor(Math.random() * 48);
+    lcCtx.fillStyle = `rgba(${v},${v - 6},${v - 16},0.16)`;
+    lcCtx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+  }
+  for (let w = 0; w < 4; w++) {
+    const wx = Math.random() * 512;
+    const wy = Math.random() * 512;
+    const wr = 28 + Math.random() * 54;
+    const g = lcCtx.createRadialGradient(wx, wy, wr * 0.25, wx, wy, wr);
+    g.addColorStop(0, 'rgba(118,104,80,0.12)');
+    g.addColorStop(0.75, 'rgba(98,84,62,0.18)');
+    g.addColorStop(1, 'rgba(98,84,62,0)');
+    lcCtx.fillStyle = g;
+    lcCtx.beginPath();
+    lcCtx.arc(wx, wy, wr, 0, Math.PI * 2);
+    lcCtx.fill();
+  }
+  lcCtx.strokeStyle = 'rgba(72,64,52,0.28)';
+  lcCtx.lineWidth = 0.9;
+  for (let k = 0; k < 4; k++) {
+    let kx = Math.random() * 512;
+    let ky = Math.random() * 512;
+    lcCtx.beginPath();
+    lcCtx.moveTo(kx, ky);
+    for (let s = 0; s < 6; s++) {
+      kx += (Math.random() - 0.5) * 32;
+      ky += (Math.random() - 0.5) * 32;
+      lcCtx.lineTo(kx, ky);
+    }
+    lcCtx.stroke();
+  }
+  const ceilingLobbyCoffered = finalizeTexture(lcC, 1, 1, maxAnisotropy);
+
+  // 16c. Soft Warm Ivory Painted Plaster Ceiling (Standalone Inpatient Care Wing & Private Suites)
+  const [ipC, ipCtx] = makeCanvas(512, 512);
+  ipCtx.fillStyle = '#d5cec0';
+  ipCtx.fillRect(0, 0, 512, 512);
+  for (let r = 0; r < 2; r++) {
+    ipCtx.fillStyle = r === 0 ? 'rgba(222,215,200,0.35)' : 'rgba(208,200,185,0.35)';
+    ipCtx.fillRect(0, r * 256, 512, 256);
+    ipCtx.fillStyle = 'rgba(128,120,106,0.22)';
+    ipCtx.fillRect(0, r * 256, 512, 2);
+  }
+  ipCtx.fillStyle = 'rgba(128,120,106,0.18)';
+  ipCtx.fillRect(256, 0, 2, 512);
+  for (let i = 0; i < 4200; i++) {
+    const v = 186 + Math.floor(Math.random() * 40);
+    ipCtx.fillStyle = `rgba(${v},${v - 4},${v - 11},0.16)`;
+    ipCtx.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 2, 2);
+  }
+  for (let w = 0; w < 4; w++) {
+    const wx = Math.random() * 512;
+    const wy = Math.random() * 512;
+    const wr = 32 + Math.random() * 58;
+    const g = ipCtx.createRadialGradient(wx, wy, 6, wx, wy, wr);
+    g.addColorStop(0, 'rgba(136,124,104,0.12)');
+    g.addColorStop(1, 'rgba(136,124,104,0)');
+    ipCtx.fillStyle = g;
+    ipCtx.beginPath();
+    ipCtx.arc(wx, wy, wr, 0, Math.PI * 2);
+    ipCtx.fill();
+  }
+  const ceilingIvoryPlaster = finalizeTexture(ipC, 1, 1, maxAnisotropy);
+
+  // 16d. Moisture-Sealed Sanitary Ceramic / PVC Panel Ceiling (Restrooms, Baths & Decontam)
+  const [stC, sanCtx] = makeCanvas(512, 512);
+  sanCtx.fillStyle = '#aeb6b2';
+  sanCtx.fillRect(0, 0, 512, 512);
+  const stCells = 4;
+  const stSize = 512 / stCells;
+  for (let ry = 0; ry < stCells; ry++) {
+    for (let rx = 0; rx < stCells; rx++) {
+      const shade = 178 + (((rx * 11 + ry * 17) % 12) - 6);
+      sanCtx.fillStyle = `rgb(${shade - 4},${shade + 2},${shade})`;
+      sanCtx.fillRect(rx * stSize + 3, ry * stSize + 3, stSize - 6, stSize - 6);
+      sanCtx.strokeStyle = 'rgba(232,240,238,0.28)';
+      sanCtx.lineWidth = 1;
+      sanCtx.strokeRect(rx * stSize + 4.5, ry * stSize + 4.5, stSize - 9, stSize - 9);
+    }
+  }
+  sanCtx.fillStyle = '#5a6360';
+  for (let g = 0; g < stCells; g++) {
+    sanCtx.fillRect(g * stSize, 0, 3, 512);
+    sanCtx.fillRect(0, g * stSize, 512, 3);
+  }
+  for (let w = 0; w < 5; w++) {
+    const wx = Math.random() * 512;
+    const wy = Math.random() * 512;
+    const wr = 20 + Math.random() * 44;
+    const g = sanCtx.createRadialGradient(wx, wy, 4, wx, wy, wr);
+    g.addColorStop(0, 'rgba(66,78,76,0.16)');
+    g.addColorStop(1, 'rgba(66,78,76,0)');
+    sanCtx.fillStyle = g;
+    sanCtx.beginPath();
+    sanCtx.arc(wx, wy, wr, 0, Math.PI * 2);
+    sanCtx.fill();
+  }
+  const ceilingSanitaryTile = finalizeTexture(stC, 1, 1, maxAnisotropy);
+
+  // 16e. Sterile Cold Brushed-Steel / Composite Lab Panel Ceiling (Forensic, Autopsy & Mortuary)
+  const [fsC, fsCtx] = makeCanvas(512, 512);
+  fsCtx.fillStyle = '#6f7c82';
+  fsCtx.fillRect(0, 0, 512, 512);
+  for (let ry = 0; ry < 2; ry++) {
+    for (let rx = 0; rx < 4; rx++) {
+      const px = rx * 128;
+      const py = ry * 256;
+      const tone = 114 + ((rx * 7 + ry * 11) % 10);
+      fsCtx.fillStyle = `rgb(${tone - 4},${tone + 5},${tone + 11})`;
+      fsCtx.fillRect(px + 2, py + 2, 124, 252);
+      // Fastener rivet dots
+      fsCtx.fillStyle = 'rgba(32,40,44,0.55)';
+      for (const [fx, fy] of [[10, 10], [118, 10], [10, 246], [118, 246]]) {
+        fsCtx.beginPath();
+        fsCtx.arc(px + fx, py + fy, 2.2, 0, Math.PI * 2);
+        fsCtx.fill();
+      }
+    }
+  }
+  for (let i = 0; i < 2400; i++) {
+    const y = Math.random() * 512;
+    const v = 90 + Math.floor(Math.random() * 58);
+    fsCtx.fillStyle = `rgba(${v},${v + 8},${v + 12},0.09)`;
+    fsCtx.fillRect(Math.random() * 480, y, 18 + Math.random() * 34, 1);
+  }
+  fsCtx.fillStyle = '#384348';
+  for (let x = 0; x < 512; x += 128) fsCtx.fillRect(x, 0, 3, 512);
+  for (let y = 0; y < 512; y += 256) fsCtx.fillRect(0, y, 512, 3);
+  for (let w = 0; w < 5; w++) {
+    const wx = Math.random() * 512;
+    const wy = Math.random() * 512;
+    const wr = 24 + Math.random() * 48;
+    const g = fsCtx.createRadialGradient(wx, wy, 4, wx, wy, wr);
+    g.addColorStop(0, 'rgba(30,42,48,0.22)');
+    g.addColorStop(1, 'rgba(30,42,48,0)');
+    fsCtx.fillStyle = g;
+    fsCtx.beginPath();
+    fsCtx.arc(wx, wy, wr, 0, Math.PI * 2);
+    fsCtx.fill();
+  }
+  const ceilingForensicSteel = finalizeTexture(fsC, 1, 1, maxAnisotropy);
+
+  // 16f. Aged Muted Teal-Gray Peeling Plaster Ceiling (Floor 2X & Mental Ward 2A/2B)
+  const [tpC, tpCtx] = makeCanvas(512, 512);
+  tpCtx.fillStyle = '#758582';
+  tpCtx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 4200; i++) {
+    const v = 96 + Math.floor(Math.random() * 46);
+    tpCtx.fillStyle = `rgba(${v - 6},${v + 6},${v + 3},0.22)`;
+    tpCtx.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 2, 2);
+  }
+  // Subtle plaster seam grid
+  tpCtx.fillStyle = 'rgba(42,50,48,0.28)';
+  tpCtx.fillRect(0, 255, 512, 2);
+  tpCtx.fillRect(255, 0, 2, 512);
+  // Subtle flaking paint patches exposing pale lime undercoat
+  for (let p = 0; p < 12; p++) {
+    const px = Math.random() * 460 + 20;
+    const py = Math.random() * 460 + 20;
+    const pw = 14 + Math.random() * 34;
+    const ph = 10 + Math.random() * 24;
+    tpCtx.fillStyle = 'rgba(46,52,50,0.32)';
+    tpCtx.fillRect(px - 2, py - 1, pw + 4, ph + 3);
+    tpCtx.fillStyle = 'rgba(164,162,150,0.45)';
+    tpCtx.fillRect(px, py, pw, ph);
+  }
+  for (let m = 0; m < 6; m++) {
+    const mx = Math.random() * 512;
+    const my = Math.random() * 512;
+    const mr = 28 + Math.random() * 62;
+    const g = tpCtx.createRadialGradient(mx, my, 6, mx, my, mr);
+    g.addColorStop(0, 'rgba(34,44,42,0.24)');
+    g.addColorStop(1, 'rgba(34,44,42,0)');
+    tpCtx.fillStyle = g;
+    tpCtx.beginPath();
+    tpCtx.arc(mx, my, mr, 0, Math.PI * 2);
+    tpCtx.fill();
+  }
+  tpCtx.strokeStyle = 'rgba(36,42,40,0.42)';
+  tpCtx.lineWidth = 1.0;
+  for (let k = 0; k < 5; k++) {
+    let kx = Math.random() * 512;
+    let ky = Math.random() * 512;
+    tpCtx.beginPath();
+    tpCtx.moveTo(kx, ky);
+    for (let s = 0; s < 7; s++) {
+      kx += (Math.random() - 0.5) * 34;
+      ky += (Math.random() - 0.5) * 34;
+      tpCtx.lineTo(kx, ky);
+    }
+    tpCtx.stroke();
+  }
+  const ceilingTealPlaster = finalizeTexture(tpC, 1, 1, maxAnisotropy);
+
+  // 16g. Aged Sage-Cream Plasterboard & Seam Joist Ceiling (Ward 01 Male & Ward 02 Female)
+  const [wpC, wpCtx] = makeCanvas(512, 512);
+  wpCtx.fillStyle = '#aeb3a5';
+  wpCtx.fillRect(0, 0, 512, 512);
+  for (let r = 0; r < 4; r++) {
+    const y = r * 128;
+    const base = 166 + ((r * 9) % 10);
+    wpCtx.fillStyle = `rgb(${base},${base + 5},${base - 6})`;
+    wpCtx.fillRect(0, y + 3, 512, 122);
+    wpCtx.fillStyle = 'rgba(68,74,64,0.42)';
+    wpCtx.fillRect(0, y, 512, 4);
+  }
+  for (let i = 0; i < 3400; i++) {
+    const v = 136 + Math.floor(Math.random() * 46);
+    wpCtx.fillStyle = `rgba(${v},${v + 4},${v - 6},0.18)`;
+    wpCtx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+  }
+  for (let w = 0; w < 5; w++) {
+    const wx = Math.random() * 512;
+    const wy = Math.random() * 512;
+    const wr = 26 + Math.random() * 54;
+    const g = wpCtx.createRadialGradient(wx, wy, 6, wx, wy, wr);
+    g.addColorStop(0, 'rgba(92,88,68,0.18)');
+    g.addColorStop(1, 'rgba(92,88,68,0)');
+    wpCtx.fillStyle = g;
+    wpCtx.beginPath();
+    wpCtx.arc(wx, wy, wr, 0, Math.PI * 2);
+    wpCtx.fill();
+  }
+  const ceilingWardPlaster = finalizeTexture(wpC, 1, 1, maxAnisotropy);
+
   // 17. Aged Timber Plank & Joist Ceiling (Attic & Boathouse)
   const [cwC, cwCtx] = makeCanvas(512, 512);
   cwCtx.fillStyle = '#312b25';
@@ -1276,6 +1539,260 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   ribCtx.fillRect(0, 0, 256, 256);
   const ribbedLiftFloor = finalizeTexture(ribC, 2, 2, maxAnisotropy);
 
+  // 22. Warm Ivory Plaster with Cream Wood Wainscoting (Inpatient Care & Private Nursing Wings, 512x512, 1:1 to 3.6m height)
+  const [invC, invCtx] = makeCanvas(512, 512);
+  const [invBC, invBCtx] = makeCanvas(512, 512);
+  // Upper warm ivory Venetian plaster (y: 0..336)
+  const invUpperGrad = invCtx.createLinearGradient(0, 0, 0, 336);
+  invUpperGrad.addColorStop(0, '#c8c0af');
+  invUpperGrad.addColorStop(0.14, '#dad2c1');
+  invUpperGrad.addColorStop(0.78, '#d4cbb8');
+  invUpperGrad.addColorStop(1, '#c5bba7');
+  invCtx.fillStyle = invUpperGrad;
+  invCtx.fillRect(0, 0, 512, 336);
+  invBCtx.fillStyle = '#8e8e8e';
+  invBCtx.fillRect(0, 0, 512, 512);
+  // Fine plaster trowel mottling & warm mineral stipple
+  for (let i = 0; i < 6500; i++) {
+    const px = Math.random() * 512;
+    const py = Math.random() * 334;
+    const d = Math.floor((Math.random() - 0.5) * 18);
+    invCtx.fillStyle = `rgba(${210 + d}, ${201 + d}, ${183 + d}, 0.24)`;
+    invCtx.fillRect(px, py, 2 + Math.random() * 6, 2 + Math.random() * 4);
+    const bv = 132 + Math.floor(Math.random() * 26);
+    invBCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+    invBCtx.fillRect(px, py, 2 + Math.random() * 3, 2 + Math.random() * 3);
+  }
+  // Subtle aged warmth & gentle damp shading (refined, upscale 1984 hospital patina)
+  for (let s = 0; s < 14; s++) {
+    const sx = Math.random() * 512;
+    const sw = 18 + Math.random() * 44;
+    const sg = invCtx.createLinearGradient(sx, 0, sx, 334);
+    sg.addColorStop(0, 'rgba(92, 80, 62, 0.14)');
+    sg.addColorStop(0.35, 'rgba(130, 118, 96, 0.04)');
+    sg.addColorStop(1, 'rgba(84, 72, 56, 0.12)');
+    invCtx.fillStyle = sg;
+    invCtx.fillRect(sx - sw * 0.5, 0, sw, 334);
+  }
+  // Delicate muted brass-gold picture-rail pinstripe just below crown
+  invCtx.fillStyle = 'rgba(138, 120, 86, 0.55)';
+  invCtx.fillRect(0, 29, 512, 2);
+  invCtx.fillStyle = 'rgba(240, 232, 212, 0.35)';
+  invCtx.fillRect(0, 31, 512, 1);
+
+  // Cream painted wood crown molding (y: 0..22)
+  const crownG = invCtx.createLinearGradient(0, 0, 0, 22);
+  crownG.addColorStop(0, '#c6bda9');
+  crownG.addColorStop(0.35, '#e5ddcb');
+  crownG.addColorStop(0.72, '#cfc5b2');
+  crownG.addColorStop(1, '#a99e8a');
+  invCtx.fillStyle = crownG;
+  invCtx.fillRect(0, 0, 512, 22);
+  invCtx.fillStyle = 'rgba(54, 46, 36, 0.36)';
+  invCtx.fillRect(0, 22, 512, 4);
+  invBCtx.fillStyle = '#dcdcdc';
+  invBCtx.fillRect(0, 0, 512, 20);
+  invBCtx.fillStyle = '#525252';
+  invBCtx.fillRect(0, 20, 512, 5);
+
+  // Lower cream wood wainscoting field (y: 336..490)
+  const wainG = invCtx.createLinearGradient(0, 336, 0, 490);
+  wainG.addColorStop(0, '#cfc6b3');
+  wainG.addColorStop(0.18, '#d9d0be');
+  wainG.addColorStop(0.82, '#c8beaa');
+  wainG.addColorStop(1, '#b6ab96');
+  invCtx.fillStyle = wainG;
+  invCtx.fillRect(0, 336, 512, 154);
+  // Subtle vertical painted-wood brush grain
+  for (let x = 0; x < 512; x += 2) {
+    const gShift = Math.floor(Math.sin(x * 0.45) * 4 + (Math.random() - 0.5) * 6);
+    invCtx.fillStyle = `rgba(${188 + gShift}, ${178 + gShift}, ${158 + gShift}, 0.14)`;
+    invCtx.fillRect(x, 352, 2, 138);
+  }
+  // Profiled cream wood chair rail (y: 332..354)
+  const railG = invCtx.createLinearGradient(0, 332, 0, 354);
+  railG.addColorStop(0, '#ede6d6');
+  railG.addColorStop(0.25, '#dcd3c0');
+  railG.addColorStop(0.55, '#c7bda8');
+  railG.addColorStop(0.8, '#e3dac8');
+  railG.addColorStop(1, '#9d927e');
+  invCtx.fillStyle = railG;
+  invCtx.fillRect(0, 332, 512, 22);
+  invCtx.fillStyle = 'rgba(48, 40, 32, 0.34)';
+  invCtx.fillRect(0, 354, 512, 5);
+  invBCtx.fillStyle = '#e8e8e8';
+  invBCtx.fillRect(0, 332, 512, 21);
+  invBCtx.fillStyle = '#4c4c4c';
+  invBCtx.fillRect(0, 353, 512, 5);
+
+  // 4 recessed Shaker / raised picture-frame wainscot panels per 3.6m repeat
+  for (let p = 0; p < 4; p++) {
+    const px = 16 + p * 128;
+    const py = 368;
+    const pw = 96;
+    const ph = 108;
+    // Outer shadow groove
+    invCtx.fillStyle = '#9c927f';
+    invCtx.fillRect(px, py, pw, ph);
+    // Inner light/dark bevels (top/left shadow, bottom/right highlight for recessed outer frame)
+    invCtx.fillStyle = '#e7dfd0';
+    invCtx.fillRect(px + 2, py + ph - 4, pw - 2, 4);
+    invCtx.fillRect(px + pw - 4, py + 2, 4, ph - 2);
+    invCtx.fillStyle = '#8b816f';
+    invCtx.fillRect(px, py, pw, 3);
+    invCtx.fillRect(px, py, 3, ph);
+    // Recessed field
+    invCtx.fillStyle = '#ccc2ae';
+    invCtx.fillRect(px + 4, py + 4, pw - 8, ph - 8);
+    // Inner raised center panel bevel
+    invCtx.fillStyle = '#e2d9c8';
+    invCtx.fillRect(px + 12, py + 12, pw - 24, 3);
+    invCtx.fillRect(px + 12, py + 12, 3, ph - 24);
+    invCtx.fillStyle = '#a39884';
+    invCtx.fillRect(px + 12, py + ph - 15, pw - 24, 3);
+    invCtx.fillRect(px + pw - 15, py + 12, 3, ph - 24);
+    invCtx.fillStyle = '#d7cebb';
+    invCtx.fillRect(px + 15, py + 15, pw - 30, ph - 30);
+
+    // Matching bump relief
+    invBCtx.fillStyle = '#585858';
+    invBCtx.fillRect(px, py, pw, ph);
+    invBCtx.fillStyle = '#7c7c7c';
+    invBCtx.fillRect(px + 4, py + 4, pw - 8, ph - 8);
+    invBCtx.fillStyle = '#c2c2c2';
+    invBCtx.fillRect(px + 12, py + 12, pw - 24, ph - 24);
+    invBCtx.fillStyle = '#a6a6a6';
+    invBCtx.fillRect(px + 16, py + 16, pw - 32, ph - 32);
+  }
+  // Subtle wheelchair/cart scuff marks near lower wainscoting
+  for (let sc = 0; sc < 16; sc++) {
+    invCtx.fillStyle = 'rgba(72, 62, 50, 0.11)';
+    invCtx.fillRect(Math.random() * 490, 448 + Math.random() * 38, 8 + Math.random() * 24, 2);
+  }
+  // Baseboard plinth & dark shoe molding (y: 488..512)
+  const baseG = invCtx.createLinearGradient(0, 488, 0, 512);
+  baseG.addColorStop(0, '#c8beaa');
+  baseG.addColorStop(0.22, '#9e937f');
+  baseG.addColorStop(0.75, '#7e7362');
+  baseG.addColorStop(1, '#4c443a');
+  invCtx.fillStyle = baseG;
+  invCtx.fillRect(0, 488, 512, 24);
+  invCtx.fillStyle = 'rgba(42, 36, 28, 0.35)';
+  invCtx.fillRect(0, 486, 512, 2);
+  invBCtx.fillStyle = '#d4d4d4';
+  invBCtx.fillRect(0, 488, 512, 24);
+  invBCtx.fillStyle = '#4e4e4e';
+  invBCtx.fillRect(0, 486, 512, 2);
+
+  const inpatientIvoryWall = finalizeTexture(invC, 1, 1, maxAnisotropy, THREE.SRGBColorSpace);
+  const inpatientIvoryBump = finalizeTexture(invBC, 1, 1, maxAnisotropy, THREE.NoColorSpace);
+
+  // 23. Cold Steel-Gray Glazed Laboratory Subway Tile (Standalone Forensic Wing, 512x512, 1:1 to 3.6m height)
+  const [ftC, ftCtx] = makeCanvas(512, 512);
+  const [ftBC, ftBCtx] = makeCanvas(512, 512);
+  const [ftRC, ftRCtx] = makeCanvas(512, 512);
+  // Dark recessed charcoal epoxy grout base
+  ftCtx.fillStyle = '#262d34';
+  ftCtx.fillRect(0, 0, 512, 512);
+  ftBCtx.fillStyle = '#2e2e2e';
+  ftBCtx.fillRect(0, 0, 512, 512);
+  ftRCtx.fillStyle = '#e0e0e0'; // matte rough grout (~0.88)
+  ftRCtx.fillRect(0, 0, 512, 512);
+
+  const fTileW = 64;
+  const fTileH = 24;
+  const grout = 2;
+  const fRows = 20; // 20 * 24 = 480px (leaving 480..512 for sanitary cove baseboard)
+  for (let row = 0; row < fRows; row++) {
+    const ry = row * fTileH;
+    const offset = row % 2 === 1 ? fTileW / 2 : 0;
+    const isDatumBand = row === 13; // ~1.25m clinical steel-slate accent course
+    for (let col = -1; col <= 8; col++) {
+      const rx = col * fTileW + offset;
+      const seed = Math.sin(row * 31.7 + col * 17.3) * 43758.5453;
+      const rand = seed - Math.floor(seed);
+      const jitter = Math.floor((rand - 0.5) * 14);
+      const baseR = isDatumBand ? 66 + jitter : 106 + jitter;
+      const baseG = isDatumBand ? 76 + jitter : 119 + jitter;
+      const baseB = isDatumBand ? 86 + jitter : 130 + jitter;
+      const tx = rx + grout * 0.5;
+      const ty = ry + grout * 0.5;
+      const tw = fTileW - grout;
+      const th = fTileH - grout;
+      // Subtle vertical glaze gradient per subway tile
+      const tg = ftCtx.createLinearGradient(tx, ty, tx, ty + th);
+      tg.addColorStop(0, `rgb(${baseR + 12}, ${baseG + 14}, ${baseB + 16})`);
+      tg.addColorStop(0.18, `rgb(${baseR + 4}, ${baseG + 5}, ${baseB + 6})`);
+      tg.addColorStop(0.84, `rgb(${baseR - 4}, ${baseG - 4}, ${baseB - 3})`);
+      tg.addColorStop(1, `rgb(${baseR - 16}, ${baseG - 17}, ${baseB - 18})`);
+      ftCtx.fillStyle = tg;
+      ftCtx.fillRect(tx, ty, tw, th);
+      // Chamfered glazed highlight top/left & dark bevel bottom/right
+      ftCtx.fillStyle = 'rgba(218, 232, 242, 0.24)';
+      ftCtx.fillRect(tx, ty, tw, 1.5);
+      ftCtx.fillRect(tx, ty, 1.5, th);
+      ftCtx.fillStyle = 'rgba(18, 24, 30, 0.34)';
+      ftCtx.fillRect(tx, ty + th - 1.5, tw, 1.5);
+      ftCtx.fillRect(tx + tw - 1.5, ty, 1.5, th);
+
+      // Subtle ceramic bump cushion (bright center, tapered chamfer edges)
+      ftBCtx.fillStyle = '#9a9a9a';
+      ftBCtx.fillRect(tx, ty, tw, th);
+      ftBCtx.fillStyle = '#dcdcdc';
+      ftBCtx.fillRect(tx + 2, ty + 2, tw - 4, th - 4);
+      // Slight wavy kiln roughness per tile (0.24..0.38 glazed specular feel)
+      const rv = isDatumBand ? 72 + Math.floor(rand * 22) : 64 + Math.floor(rand * 30);
+      ftRCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
+      ftRCtx.fillRect(tx + 1, ty + 1, tw - 2, th - 2);
+    }
+  }
+  // Subtle upper stainless cap line & realistic cold-room condensation/patina streaks
+  ftCtx.fillStyle = '#3c464f';
+  ftCtx.fillRect(0, 0, 512, 8);
+  ftCtx.fillStyle = 'rgba(210, 224, 234, 0.28)';
+  ftCtx.fillRect(0, 8, 512, 2);
+  for (let d = 0; d < 18; d++) {
+    const dx = Math.random() * 512;
+    const dw = 10 + Math.random() * 28;
+    const dg = ftCtx.createLinearGradient(dx, 0, dx, 480);
+    dg.addColorStop(0, 'rgba(28, 36, 42, 0.24)');
+    dg.addColorStop(0.45, 'rgba(42, 52, 58, 0.06)');
+    dg.addColorStop(1, 'rgba(26, 32, 34, 0.30)');
+    ftCtx.fillStyle = dg;
+    ftCtx.fillRect(dx - dw * 0.5, 0, dw, 480);
+    // Slightly duller/matte mineral residue inside drip streaks
+    ftRCtx.fillStyle = 'rgba(150, 150, 150, 0.22)';
+    ftRCtx.fillRect(dx - dw * 0.35, 0, dw * 0.7, 480);
+  }
+  // Fine micro-speckle dust along lower splash zone
+  for (let sp = 0; sp < 1400; sp++) {
+    const sx = Math.random() * 512;
+    const sy = 360 + Math.random() * 120;
+    ftCtx.fillStyle = 'rgba(34, 38, 40, 0.16)';
+    ftCtx.fillRect(sx, sy, 2, 2);
+  }
+  // Sanitary coved dark-slate baseboard (y: 480..512)
+  const coveG = ftCtx.createLinearGradient(0, 480, 0, 512);
+  coveG.addColorStop(0, '#5a6670');
+  coveG.addColorStop(0.14, '#3d4750');
+  coveG.addColorStop(0.68, '#2d353c');
+  coveG.addColorStop(0.88, '#46515a');
+  coveG.addColorStop(1, '#1f252a');
+  ftCtx.fillStyle = coveG;
+  ftCtx.fillRect(0, 480, 512, 32);
+  ftCtx.fillStyle = '#1b2025';
+  ftCtx.fillRect(0, 478, 512, 2);
+  ftBCtx.fillStyle = '#e0e0e0';
+  ftBCtx.fillRect(0, 480, 512, 32);
+  ftBCtx.fillStyle = '#363636';
+  ftBCtx.fillRect(0, 478, 512, 2);
+  ftRCtx.fillStyle = '#6e6e6e';
+  ftRCtx.fillRect(0, 480, 512, 32);
+
+  const forensicLabTile = finalizeTexture(ftC, 1, 1, maxAnisotropy, THREE.SRGBColorSpace);
+  const forensicLabTileBump = finalizeTexture(ftBC, 1, 1, maxAnisotropy, THREE.NoColorSpace);
+  const forensicLabTileRoughness = finalizeTexture(ftRC, 1, 1, maxAnisotropy, THREE.NoColorSpace);
+
   return {
     plasterWall,
     sageWainscotWall,
@@ -1298,6 +1815,12 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
     ceilingAcousticTile,
     ceilingConcreteSlab,
     ceilingWoodPlank,
+    ceilingLobbyCoffered,
+    ceilingIvoryPlaster,
+    ceilingSanitaryTile,
+    ceilingForensicSteel,
+    ceilingTealPlaster,
+    ceilingWardPlaster,
     prisonCinderblockWall,
     prisonJointedConcreteFloor,
     sageWallBump,
@@ -1316,6 +1839,11 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
     paddedCellWall,
     agedLiftLaminate,
     ribbedLiftFloor,
+    inpatientIvoryWall,
+    inpatientIvoryBump,
+    forensicLabTile,
+    forensicLabTileBump,
+    forensicLabTileRoughness,
     dispose: () => {
       plasterWall.dispose();
       sageWainscotWall.dispose();
@@ -1338,6 +1866,12 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
       ceilingAcousticTile.dispose();
       ceilingConcreteSlab.dispose();
       ceilingWoodPlank.dispose();
+      ceilingLobbyCoffered.dispose();
+      ceilingIvoryPlaster.dispose();
+      ceilingSanitaryTile.dispose();
+      ceilingForensicSteel.dispose();
+      ceilingTealPlaster.dispose();
+      ceilingWardPlaster.dispose();
       prisonCinderblockWall.dispose();
       prisonJointedConcreteFloor.dispose();
       sageWallBump.dispose();
@@ -1356,75 +1890,46 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
       paddedCellWall.dispose();
       agedLiftLaminate.dispose();
       ribbedLiftFloor.dispose();
+      inpatientIvoryWall.dispose();
+      inpatientIvoryBump.dispose();
+      forensicLabTile.dispose();
+      forensicLabTileBump.dispose();
+      forensicLabTileRoughness.dispose();
     },
   };
 }
 
-export function createNightVisionWallMark(textLines: string[]): THREE.CanvasTexture {
-  const [canvas, ctx] = makeCanvas(512, 256);
-  ctx.clearRect(0, 0, 512, 256);
-  ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-  ctx.fillStyle = 'rgba(255,255,255,0.92)';
-  ctx.font = 'bold 42px monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-
-  const startY = 128 - ((textLines.length - 1) * 52) / 2;
-  textLines.forEach((line, idx) => {
-    ctx.save();
-    ctx.translate(256 + (Math.random() - 0.5) * 6, startY + idx * 52);
-    ctx.rotate((Math.random() - 0.5) * 0.04);
-    ctx.fillText(line, 0, 0);
-    ctx.restore();
-  });
-
-  // Scratchy tally marks around border
-  ctx.lineWidth = 2.5;
-  for (let i = 0; i < 12; i++) {
-    const x = 35 + i * 10;
-    ctx.beginPath();
-    ctx.moveTo(x, 210);
-    ctx.lineTo(x + (Math.random() - 0.5) * 4, 240);
-    ctx.stroke();
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
 export function createRoomPlaqueTexture(title: string, code?: string): THREE.CanvasTexture {
-  const [canvas, ctx] = makeCanvas(256, 80);
-  ctx.fillStyle = '#181817';
-  ctx.fillRect(0, 0, 256, 80);
+  const [canvas, ctx] = makeCanvas(320, 92);
+  ctx.fillStyle = '#181918';
+  ctx.fillRect(0, 0, 320, 92);
   ctx.strokeStyle = '#9c927d';
   ctx.lineWidth = 4;
-  ctx.strokeRect(4, 4, 248, 72);
+  ctx.strokeRect(4, 4, 312, 84);
   ctx.fillStyle = '#9c927d';
   for (const [rx, ry] of [
     [14, 14],
-    [242, 14],
-    [14, 66],
-    [242, 66],
+    [306, 14],
+    [14, 78],
+    [306, 78],
   ]) {
     ctx.beginPath();
-    ctx.arc(rx, ry, 3, 0, Math.PI * 2);
+    ctx.arc(rx, ry, 2.8, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = '#ded8c8';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (code) {
-    ctx.font = 'bold 17px monospace';
+    ctx.font = 'bold 24px serif';
+    ctx.fillStyle = '#ebe5d5';
+    ctx.fillText(title, 160, 35, 276);
+    ctx.font = 'bold 16px monospace';
     ctx.fillStyle = '#bfb49a';
-    ctx.fillText(code, 128, 25);
-    ctx.font = 'bold 18px serif';
-    ctx.fillStyle = '#e8e2d2';
-    ctx.fillText(title, 128, 52);
+    ctx.fillText(code, 160, 64, 276);
   } else {
-    ctx.font = 'bold 20px serif';
-    ctx.fillText(title, 128, 40);
+    ctx.font = 'bold 28px serif';
+    ctx.fillStyle = '#ebe5d5';
+    ctx.fillText(title, 160, 46, 276);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -1917,7 +2422,7 @@ export function createWarningSignTexture(title: string, subtitle: string): THREE
 }
 
 export function createVintageElevatorDialTexture(
-  activeFloor: '1' | '2' = '1'
+  activeFloor: 'B' | '1' | '2' = '1'
 ): THREE.CanvasTexture {
   const [canvas, ctx] = makeCanvas(256, 144);
   ctx.fillStyle = '#1b1815';
@@ -1965,7 +2470,7 @@ export function createVintageElevatorDialTexture(
   });
 
   // Mechanical oxidized pointer needle on active floor
-  const needleAngle = angles[activeFloor === '2' ? 2 : 1];
+  const needleAngle = angles[activeFloor === 'B' ? 0 : activeFloor === '2' ? 2 : 1];
   ctx.strokeStyle = '#9c834c';
   ctx.lineWidth = 4;
   ctx.beginPath();

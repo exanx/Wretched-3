@@ -36,7 +36,7 @@ const INITIAL_HUD: HudSnapshot = {
   pointerLocked: false,
   zone: 'first_floor',
   zoneTitle: 'Wretchwood State Hospital — First Floor (1F)',
-  areaLabel: 'Entrance · Waiting Seats',
+  areaLabel: 'Main Hospital Waiting Hall · Lobby',
   battery: 100,
   spareCells: 3,
   flashlightOn: true,

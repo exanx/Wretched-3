@@ -55,6 +55,7 @@ export type FloorWingWarpId =
   | 'autopsy'
   | 'cold_storage'
   | 'basement'
+  | 'basement_service'
   | 'second_floor'
   | 'second_floor_psych'
   | 'second_floor_wards'
@@ -64,11 +65,11 @@ const WING_WARP_COORDS: Record<
   FloorWingWarpId,
   { zone: ZoneId; pos: [number, number, number]; yaw: number; label: string }
 > = {
-  entrance: { zone: 'first_floor', pos: [2.4, 1.65, 16.2], yaw: 0, label: 'Entrance & Waiting Hall' },
-  doctor_rooms: { zone: 'first_floor', pos: [2.0, 1.65, -8.8], yaw: 0, label: 'Rear Doctor Foyer & Consultation Rooms' },
-  patient_wing: { zone: 'first_floor', pos: [-7.7, 1.65, -17.3], yaw: 0, label: 'Inpatient Wing (Rooms 1–8)' },
-  private_nursing: { zone: 'first_floor', pos: [-24.7, 1.65, -17.3], yaw: 0, label: 'Private Nursing Suites 1–4' },
-  forensic_spine: { zone: 'first_floor', pos: [8.2, 1.65, -13.5], yaw: 0, label: 'Restricted Forensic Spine' },
+  entrance: { zone: 'first_floor', pos: [2.4, 1.65, 16.2], yaw: 0, label: 'Grand Lobby & Waiting Hall' },
+  doctor_rooms: { zone: 'first_floor', pos: [2.0, 1.65, -8.8], yaw: 0, label: 'Floor 1F · Doctor Foyer' },
+  patient_wing: { zone: 'inpatient_wing', pos: [-12.2, 1.65, -17.3], yaw: 0, label: 'Inpatient Wing (Rooms 1–12)' },
+  private_nursing: { zone: 'inpatient_wing', pos: [-29.9, 1.65, -17.3], yaw: 0, label: 'Private Nursing Suites 1–4' },
+  forensic_spine: { zone: 'forensic_wing', pos: [0, 1.65, -2.0], yaw: 0, label: 'Standalone Forensic Wing' },
   ward1: { zone: 'ward_01', pos: [9.3, 1.65, -2.7], yaw: Math.PI / 2, label: 'Ward 01 Male' },
   ward2: { zone: 'ward_02', pos: [-9.3, 1.65, -4.7], yaw: -Math.PI / 2, label: 'Ward 02 Female' },
   prison: { zone: 'prison', pos: [12.2, 1.65, 0], yaw: Math.PI / 2, label: 'Prisoner Detention Block' },
@@ -76,7 +77,8 @@ const WING_WARP_COORDS: Record<
   autopsy: { zone: 'autopsy', pos: [-9.2, 1.65, 0], yaw: -Math.PI / 2, label: 'Autopsy & Room Z' },
   cold_storage: { zone: 'mortuary', pos: [6.2, 1.65, 0], yaw: -Math.PI / 2, label: 'Cold Storage' },
   basement: { zone: 'basement', pos: [23.1, 5.25, 0], yaw: Math.PI / 2, label: 'Hospital Basement' },
-  second_floor: { zone: 'second_floor', pos: [4.6, 1.65, 8.3], yaw: Math.PI / 2, label: 'Floor 2X · Elevator Lobby' },
+  basement_service: { zone: 'basement_service', pos: [13.0, 1.65, 11.9], yaw: 0, label: 'Sub-Level B1-East (Supply & Freight)' },
+  second_floor: { zone: 'second_floor', pos: [7.4, 1.65, 8.3], yaw: Math.PI / 2, label: 'Floor 2X · Elevator Cab' },
   second_floor_psych: { zone: 'second_floor', pos: [13.2, 1.65, 2.2], yaw: -Math.PI / 2, label: 'Floor 2X · Psychiatry & EEG' },
   second_floor_wards: { zone: 'mental_ward', pos: [-15.8, 1.65, 1.5], yaw: -Math.PI / 2, label: 'Mental Ward · Dayroom & Airlock' },
   mental_ward_cells: { zone: 'mental_ward', pos: [3.2, 1.65, -10.0], yaw: -Math.PI / 2, label: 'Mental Ward · Seclusion 2B-1..6' },
@@ -189,7 +191,14 @@ export class GameEngine {
     duration: number;
     humPlayed: boolean;
     switched: boolean;
+    doorOpened: boolean;
     targetZone: ZoneId;
+    destPos: [number, number, number];
+    destYaw: number;
+    destDoorId: string;
+    bannerText: string;
+    arrivalWhisper: string;
+    triggerChapter: boolean;
     shakeY: number;
     shakeRoll: number;
   } | null = null;
@@ -763,6 +772,7 @@ export class GameEngine {
       'swing_nurses_door',
       'door_ward2_enter',
       'swing_restricted_wing_door',
+      'door_forensic_enter',
       'door_prison_enter',
       'swing_prison_door',
       'swing_med_door',
@@ -799,6 +809,8 @@ export class GameEngine {
       'circuit_mortuary',
       'circuit_basement',
       'circuit_basement_boiler',
+      'circuit_b1e_east',
+      'circuit_b1e_west',
       'circuit_2f_admin',
       'circuit_2f_psych',
       'circuit_2f_wards',
@@ -838,20 +850,31 @@ export class GameEngine {
       }
     }
 
-    const restrDoor = zone.swingingDoors.find((d) => d.id === 'swing_restricted_wing_door');
-    if (restrDoor && restrDoor.locked) {
+    const forensicPortal = zone.interactables.find((i) => i.id === 'door_forensic_enter');
+    if (forensicPortal) {
+      const unlocked =
+        this.directorsPass ||
+        this.unlockedDoors.has('door_forensic_enter') ||
+        this.unlockedDoors.has('swing_restricted_wing_door');
       const hasBrk = this.solvedPuzzles.has('service_breaker') || this.directorsPass;
       const hasRKey = this.inventoryItems.has('item_restricted_key') || this.directorsPass;
-      if (hasBrk && hasRKey) {
-        restrDoor.interactable.subLabel = 'Unlock with Restricted Wing Key & Breaker Power';
+      if (unlocked) {
+        forensicPortal.label = 'Restricted Forensic Wing';
+        forensicPortal.subLabel = 'Enter Standalone Forensic & Detention Wing';
+      } else if (hasBrk && hasRKey) {
+        forensicPortal.label = 'Restricted Forensic Wing [Ready]';
+        forensicPortal.subLabel = 'Unlock with Restricted Wing Key & Breaker Power';
       } else if (!hasBrk && !hasRKey) {
-        restrDoor.interactable.subLabel =
-          'Locked — Requires Rear Foyer Breaker Power & Restricted Wing Key (Nurses’ Station)';
+        forensicPortal.label = 'Restricted Forensic Wing [Locked]';
+        forensicPortal.subLabel =
+          'Locked — Requires Rear Foyer Breaker Power & Restricted Wing Key (Nurses’ Station Records)';
       } else if (!hasBrk) {
-        restrDoor.interactable.subLabel =
+        forensicPortal.label = 'Restricted Forensic Wing [Unpowered]';
+        forensicPortal.subLabel =
           'Key Ready — Energize Rear Doctor Foyer Breaker Cabinet (I UP · II DN · III UP)';
       } else {
-        restrDoor.interactable.subLabel =
+        forensicPortal.label = 'Restricted Forensic Wing [Locked]';
+        forensicPortal.subLabel =
           'Breaker Ready — Find Restricted Wing Key in Nurses’ Station Records';
       }
     }
@@ -1014,6 +1037,13 @@ export class GameEngine {
             : 'Requires 2F Elevator Override Key (Utility Plant Bench)';
     }
 
+    const serviceElevPanel = zone.interactables.find((i) => i.id === 'service_elev_panel_1f');
+    if (serviceElevPanel) {
+      serviceElevPanel.subLabel = powerReady
+        ? 'Descend to Sub-Level B1-East (Central Supply & Archives)'
+        : 'Requires Backup Generator Power (East Utility Plant)';
+    }
+
     const keypad = zone.interactables.find((i) => i.id === 'keypad_autopsy');
     if (keypad) {
       const kLed = keypad.mesh.userData.ledMat as THREE.MeshBasicMaterial | undefined;
@@ -1056,6 +1086,9 @@ export class GameEngine {
     } else if (wingId === 'basement') {
       this.firstFloorReturnPos.set(25.5, -1.95, -15.3);
       this.firstFloorReturnYaw = Math.PI;
+    } else if (wingId === 'basement_service') {
+      this.firstFloorReturnPos.set(8.7, 1.65, -9.1);
+      this.firstFloorReturnYaw = Math.PI;
     } else if (
       wingId === 'second_floor' ||
       wingId === 'second_floor_psych' ||
@@ -1071,6 +1104,8 @@ export class GameEngine {
     this.playerPos.set(target.pos[0], target.pos[1], target.pos[2]);
     this.yaw = target.yaw;
     this.pitch = 0;
+    this.camera.position.copy(this.playerPos);
+    this.camera.rotation.set(this.pitch, this.yaw, this.rollBank);
     this.cutBanner = `${ZONE_METADATA[target.zone].title.toUpperCase()} // ${target.label.toUpperCase()}`;
     this.cutBannerTimer = 1.8;
     this.manualCutTear = 0.22;
@@ -1233,17 +1268,38 @@ export class GameEngine {
       this.audio.init();
       this.audio.resume();
 
-      const validZone: ZoneId =
+      let validZone: ZoneId =
+        save.zone === 'inpatient_wing' ||
+        save.zone === 'forensic_wing' ||
         save.zone === 'ward_01' ||
         save.zone === 'ward_02' ||
         save.zone === 'prison' ||
         save.zone === 'autopsy' ||
         save.zone === 'mortuary' ||
         save.zone === 'basement' ||
+        save.zone === 'basement_service' ||
         save.zone === 'second_floor' ||
         save.zone === 'mental_ward'
           ? save.zone
           : 'first_floor';
+
+      let migratedLegacyForensic = false;
+      let migratedSealedFreight = false;
+      if (validZone === 'first_floor' && Array.isArray(save.playerPos) && save.playerPos.length === 3) {
+        const [sx, , sz] = save.playerPos;
+        const inBasementStairwell = sx >= 24.0 && sx <= 27.0 && sz <= -10.0 && sz >= -16.6;
+        if (!inBasementStairwell && ((sz < -10.5 && sx >= 6.0) || (sx >= 4.4 && sx < 7.0 && sz < -50.0))) {
+          validZone = 'forensic_wing';
+          migratedLegacyForensic = true;
+        } else if (sz < 9.6) {
+          const inInpatientBounds = sx <= -6.0 && sz <= -7.5 && (sx <= -14.8 || sz <= -8.2);
+          if (inInpatientBounds) {
+            validZone = 'inpatient_wing';
+          } else if (sx >= 16.8 && sx <= 20.0 && sz >= -5.6 && sz < -1.8) {
+            migratedSealedFreight = true;
+          }
+        }
+      }
 
       this.battery = THREE.MathUtils.clamp(save.battery ?? 100, 10, 100);
       this.spareCells = Math.max(0, save.spareCells ?? 2);
@@ -1266,12 +1322,15 @@ export class GameEngine {
         (save.visitedChapters ?? []).filter(
           (z): z is ZoneId =>
             z === 'first_floor' ||
+            z === 'inpatient_wing' ||
+            z === 'forensic_wing' ||
             z === 'ward_01' ||
             z === 'ward_02' ||
             z === 'prison' ||
             z === 'autopsy' ||
             z === 'mortuary' ||
             z === 'basement' ||
+            z === 'basement_service' ||
             z === 'second_floor' ||
             z === 'mental_ward'
         )
@@ -1303,20 +1362,17 @@ export class GameEngine {
       } else if (validZone === 'ward_02') {
         this.firstFloorReturnPos.set(13.35, 1.65, 3.2);
         this.firstFloorReturnYaw = Math.PI / 2;
-      } else if (validZone === 'prison') {
-        this.firstFloorReturnPos.set(-16.1, 1.65, -9.8);
-        this.firstFloorReturnYaw = -Math.PI / 2;
-      } else if (validZone === 'autopsy') {
-        this.firstFloorReturnPos.set(8.15, 1.65, -37.5);
-        this.firstFloorReturnYaw = Math.PI / 2;
-      } else if (validZone === 'mortuary') {
-        this.firstFloorReturnPos.set(8.15, 1.65, -19.5);
-        this.firstFloorReturnYaw = Math.PI / 2;
+      } else if (validZone === 'forensic_wing' || validZone === 'prison' || validZone === 'autopsy' || validZone === 'mortuary') {
+        this.firstFloorReturnPos.set(8.7, 1.65, -9.1);
+        this.firstFloorReturnYaw = Math.PI;
       } else if (validZone === 'basement') {
         this.firstFloorReturnPos.set(24.0, -1.95, -15.3);
         this.firstFloorReturnYaw = Math.PI;
+      } else if (validZone === 'basement_service') {
+        this.firstFloorReturnPos.set(8.7, 1.65, -9.1);
+        this.firstFloorReturnYaw = Math.PI;
       } else if (validZone === 'second_floor' || validZone === 'mental_ward') {
-        this.firstFloorReturnPos.set(5.4, 1.65, 8.3);
+        this.firstFloorReturnPos.set(13.2, 1.65, 10.9);
         this.firstFloorReturnYaw = Math.PI / 2;
       } else {
         this.firstFloorReturnPos.set(2.8, 1.65, 10.8);
@@ -1346,37 +1402,44 @@ export class GameEngine {
       this.onboardingStep = -1;
 
       this.loadZone(validZone, false);
-      if (Array.isArray(save.playerPos) && save.playerPos.length === 3) {
+      if (migratedLegacyForensic) {
+        this.playerPos.set(0, 1.65, -2.0);
+        this.yaw = 0;
+        this.pitch = 0;
+      } else if (migratedSealedFreight) {
+        this.playerPos.set(18.4, 1.65, -0.7);
+        this.yaw = Math.PI;
+        this.pitch = 0;
+      } else if (Array.isArray(save.playerPos) && save.playerPos.length === 3) {
         const [sx, sy, sz] = save.playerPos;
-        const inNwPatientConnector = sx >= -12.7 && sx <= -9.9 && sz >= -15.5 && sz < -1.8;
-        const inNwPatientBay = sx >= -17.3 && sx <= -5.3 && sz >= -33.5 && sz < -15.5;
-        const inBasementStairwell = sx >= 22.8 && sx <= 25.2 && sz <= -10.1 && sz >= -16.4;
+        const inDoctorsLounge = sx >= -4.2 && sx <= 5.8 && sz >= -17.5 && sz < -10.5;
+        const inBasementStairwell = sx >= 24.0 && sx <= 27.0 && sz <= -10.0 && sz >= -16.6;
+        const inNwVestibule = sx >= -18.2 && sx <= -14.8 && sz >= -7.5 && sz <= 0.4;
         if (
           validZone === 'first_floor' &&
-          !inNwPatientConnector &&
-          !inNwPatientBay &&
+          sz < 9.6 &&
+          !inNwVestibule &&
+          !inDoctorsLounge &&
           !inBasementStairwell &&
           (sx < -17.4 ||
-            (sx < -14.8 && (sz > 0.4 || sz < -13.0)) ||
-            (sx >= -14.8 && sx < -8.8 && sz < -1.8))
+            (sx < -14.8 && (sz > 0.4 || sz < -7.5)) ||
+            (sx >= -14.8 && sx < -8.2 && sz < -7.5))
         ) {
-          this.playerPos.set(-16.1, 1.65, -0.65);
+          this.playerPos.set(-16.5, 1.65, -0.7);
           this.yaw = 0;
           this.pitch = 0;
         } else if (validZone === 'first_floor' && sx >= 18.5 && sx <= 29.5 && sz > 0.3 && sz <= 2.2) {
           this.playerPos.set(24.0, 1.65, -1.6);
           this.yaw = save.yaw ?? 0;
-          this.pitch = save.pitch ?? 0;
-        } else if (validZone === 'first_floor' && sz < -46.5) {
-          this.playerPos.set(8.2, 1.65, -37.5);
-          this.yaw = save.yaw ?? 0;
-          this.pitch = save.pitch ?? 0;
+          this.pitch = 0;
         } else {
           this.playerPos.set(sx, sy, sz);
           this.yaw = save.yaw ?? 0;
           this.pitch = save.pitch ?? 0;
         }
       }
+      this.camera.position.copy(this.playerPos);
+      this.camera.rotation.set(this.pitch, this.yaw, this.rollBank);
       this.showWhisper(`Resumed at ${ZONE_METADATA[validZone].title}.`);
       this.requestPointerLock();
       this.emitHud();
@@ -1778,10 +1841,26 @@ export class GameEngine {
       door.isOpen = !door.isOpen;
       door.targetSlide = door.isOpen ? door.slideDist : 0;
       door.collider.active = !door.isOpen;
-      door.interactable.subLabel = door.isOpen ? 'Close Elevator Doors' : 'Open Elevator Doors';
+      const isServiceGate =
+        doorId === 'sliding_service_elevator_1f' || doorId === 'sliding_service_elevator_b1e';
+      door.interactable.subLabel = door.isOpen
+        ? isServiceGate
+          ? 'Close Freight Gates'
+          : 'Close Elevator Doors'
+        : isServiceGate
+          ? 'Open Freight Gates'
+          : 'Open Elevator Doors';
       this.audio.playUiSound(door.isOpen ? 'elevator_gate' : 'click');
       if (door.isOpen) {
-        if (this.zoneId === 'second_floor') {
+        if (doorId === 'sliding_service_elevator_b1e') {
+          this.showWhisper('Freight elevator gates rattle open into Sub-Level B1-East.');
+        } else if (doorId === 'sliding_service_elevator_1f') {
+          if (this.directorsPass || this.generatorOn) {
+            this.showWhisper('Staff Freight Elevator gates open — B1-East hydraulic hoist is energized.');
+          } else {
+            this.showWhisper('Pried Staff Freight Elevator gates open — start the Utility Plant generator to operate.');
+          }
+        } else if (this.zoneId === 'second_floor') {
           this.showWhisper('Elevator doors slide open into Floor 2X Lobby.');
         } else if (this.directorsPass || (this.generatorOn && this.inventoryItems.has('item_elevator_key'))) {
           this.showWhisper('Patient Elevator doors open — Floor 2X hoist is energized.');
@@ -1797,6 +1876,85 @@ export class GameEngine {
 
     if (item.kind === 'elevator_panel') {
       if (this.elevatorRide || this.zoneTransition) return;
+
+      const isService1F = item.id === 'service_elev_panel_1f';
+      const isServiceB1E = item.id === 'service_elev_panel_b1e' || this.zoneId === 'basement_service';
+
+      if (isService1F) {
+        if (!this.directorsPass && !this.generatorOn) {
+          this.audio.playUiSound('locked');
+          this.showWhisper('Freight hoist offline — start the Auxiliary Diesel Generator inside the Power & Utility Plant.');
+          return;
+        }
+        const door = this.currentZone?.slidingDoors.find((d) => d.id === 'sliding_service_elevator_1f');
+        if (door && door.isOpen) {
+          door.isOpen = false;
+          door.targetSlide = 0;
+          door.collider.active = true;
+          door.interactable.subLabel = 'Open Freight Gates';
+        }
+        // Center player cleanly inside the departing Forensic Airlock freight cab before gates close
+        this.playerPos.set(5.1, 1.65, -3.6);
+        this.camera.position.copy(this.playerPos);
+        this.hoveredInteractable = null;
+        this.audio.playUiSound('elevator_gate');
+        this.firstFloorReturnPos.set(8.7, 1.65, -9.1);
+        this.firstFloorReturnYaw = Math.PI;
+        this.elevatorRide = {
+          timer: 0,
+          duration: 2.35,
+          humPlayed: false,
+          switched: false,
+          doorOpened: false,
+          targetZone: 'basement_service',
+          destPos: [13.0, 1.65, 11.9],
+          destYaw: 0,
+          destDoorId: 'sliding_service_elevator_b1e',
+          bannerText: 'SUB-LEVEL B1-EAST // SUPPLY, ARCHIVES & FREIGHT ANNEX',
+          arrivalWhisper: 'Arrived at Sub-Level B1-East — isolated from the Boiler Plant.',
+          triggerChapter: true,
+          shakeY: 0,
+          shakeRoll: 0,
+        };
+        this.showWhisper('Descending to Sub-Level B1-East (Supply & Freight Annex)...');
+        this.emitHud();
+        return;
+      }
+
+      if (isServiceB1E) {
+        const door = this.currentZone?.slidingDoors.find((d) => d.id === 'sliding_service_elevator_b1e');
+        if (door && door.isOpen) {
+          door.isOpen = false;
+          door.targetSlide = 0;
+          door.collider.active = true;
+          door.interactable.subLabel = 'Open Freight Gates';
+        }
+        // Center player cleanly inside the departing B1-East freight cab before gates close
+        this.playerPos.set(13.0, 1.65, 11.9);
+        this.camera.position.copy(this.playerPos);
+        this.hoveredInteractable = null;
+        this.audio.playUiSound('elevator_gate');
+        this.elevatorRide = {
+          timer: 0,
+          duration: 2.35,
+          humPlayed: false,
+          switched: false,
+          doorOpened: false,
+          targetZone: 'forensic_wing',
+          destPos: [5.1, 1.65, -3.6],
+          destYaw: Math.PI / 2,
+          destDoorId: 'sliding_service_elevator_1f',
+          bannerText: 'FORENSIC WING // AIRLOCK FREIGHT LIFT',
+          arrivalWhisper: 'Returned to the Forensic Wing Airlock (Floor 1F).',
+          triggerChapter: false,
+          shakeY: 0,
+          shakeRoll: 0,
+        };
+        this.showWhisper('Ascending to Forensic Wing Airlock (Floor 1F)...');
+        this.emitHud();
+        return;
+      }
+
       if (this.zoneId === 'first_floor') {
         if (!this.directorsPass && !this.generatorOn) {
           this.audio.playUiSound('locked');
@@ -1810,7 +1968,7 @@ export class GameEngine {
         }
       }
 
-      // Close cab doors and begin mechanical lift transition
+      // Close cab doors and begin mechanical lift transition (Patient Elevator 1F <-> 2F)
       const doorId = this.zoneId === 'second_floor' ? 'sliding_elevator_door_2f' : 'sliding_elevator_door';
       const door = this.currentZone?.slidingDoors.find((d) => d.id === doorId);
       if (door && door.isOpen) {
@@ -1819,23 +1977,39 @@ export class GameEngine {
         door.collider.active = true;
         door.interactable.subLabel = 'Open Elevator Doors';
       }
-      this.hoveredInteractable = null;
-      this.audio.playUiSound('elevator_gate');
-      const targetZone: ZoneId = this.zoneId === 'second_floor' ? 'first_floor' : 'second_floor';
-      if (targetZone === 'second_floor') {
+      const goingTo2F = this.zoneId !== 'second_floor';
+      // Center player cleanly inside the departing patient elevator cab before doors close
+      if (goingTo2F) {
+        this.playerPos.set(15.6, 1.65, 10.9);
         this.firstFloorReturnPos.set(13.2, 1.65, 10.9);
         this.firstFloorReturnYaw = Math.PI / 2;
+      } else {
+        this.playerPos.set(7.4, 1.65, 8.3);
       }
+      this.camera.position.copy(this.playerPos);
+      this.hoveredInteractable = null;
+      this.audio.playUiSound('elevator_gate');
       this.elevatorRide = {
         timer: 0,
-        duration: 2.15,
+        duration: 2.25,
         humPlayed: false,
         switched: false,
-        targetZone,
+        doorOpened: false,
+        targetZone: goingTo2F ? 'second_floor' : 'first_floor',
+        destPos: goingTo2F ? [7.4, 1.65, 8.3] : [15.6, 1.65, 10.9],
+        destYaw: Math.PI / 2,
+        destDoorId: goingTo2F ? 'sliding_elevator_door_2f' : 'sliding_elevator_door',
+        bannerText: goingTo2F
+          ? 'FLOOR 2X // MENTAL WARDS, PSYCHIATRY & ADMIN'
+          : 'GRAND LOBBY // STRETCHER ELEVATOR VESTIBULE',
+        arrivalWhisper: goingTo2F
+          ? 'Arrived at Floor 2X — Mental Wards, Psychiatry & Admin.'
+          : 'Returned to Floor 1F Grand Lobby Elevator.',
+        triggerChapter: goingTo2F,
         shakeY: 0,
         shakeRoll: 0,
       };
-      this.showWhisper(targetZone === 'second_floor' ? 'Ascending to Floor 2X...' : 'Descending to Floor 1X...');
+      this.showWhisper(goingTo2F ? 'Ascending to Floor 2X...' : 'Descending to Floor 1F Grand Lobby...');
       this.emitHud();
       return;
     }
@@ -2003,8 +2177,8 @@ export class GameEngine {
 
     door.isOpen = !door.isOpen;
     const swingDir = door.swingDir ?? 1;
-    door.targetAngle = door.isOpen ? 1.48 * swingDir : 0;
-    door.collider.active = !door.isOpen;
+    door.targetAngle = door.isOpen ? 1.54 * swingDir : 0;
+    door.collider.active = false;
     door.interactable.subLabel = door.isOpen ? 'Close Door' : 'Open Door';
     this.audio.playUiSound('click');
     this.saveCheckpoint();
@@ -2077,6 +2251,40 @@ export class GameEngine {
       return;
     }
 
+    const inpatientPortals: Record<
+      string,
+      { zone: ZoneId; pos: [number, number, number]; yaw: number; banner: string; whisper: string; chapter?: boolean }
+    > = {
+      door_inpatient_enter: {
+        zone: 'inpatient_wing',
+        pos: [-16.5, 1.65, -8.9],
+        yaw: 0,
+        banner: 'INPATIENT CARE WING // ROOMS 1–12, SUITES, REHAB & ISO-12',
+        whisper: 'Entered the standalone NW Inpatient & Nursing Care Wing.',
+        chapter: true,
+      },
+      door_inpatient_exit: {
+        zone: 'first_floor',
+        pos: [-16.5, 1.65, -6.1],
+        yaw: Math.PI,
+        banner: 'FLOOR 1F // NW INPATIENT VESTIBULE',
+        whisper: 'Returned to First Floor (NW Access Vestibule).',
+      },
+    };
+    const pairedPortal = inpatientPortals[item.id];
+    if (pairedPortal) {
+      this.audio.playUiSound('click');
+      this.beginZoneTransition(
+        pairedPortal.zone,
+        new THREE.Vector3(pairedPortal.pos[0], pairedPortal.pos[1], pairedPortal.pos[2]),
+        pairedPortal.yaw,
+        pairedPortal.banner,
+        pairedPortal.whisper,
+        Boolean(pairedPortal.chapter)
+      );
+      return;
+    }
+
     if (item.id === 'door_ward1_enter') {
       const hasAccess =
         this.directorsPass ||
@@ -2133,6 +2341,69 @@ export class GameEngine {
       return;
     }
 
+    if (item.id === 'door_forensic_enter') {
+      const alreadyUnlocked =
+        this.directorsPass ||
+        this.unlockedDoors.has('door_forensic_enter') ||
+        this.unlockedDoors.has('swing_restricted_wing_door');
+      if (!alreadyUnlocked) {
+        const hasBreaker = this.solvedPuzzles.has('service_breaker');
+        const hasKey = this.inventoryItems.has('item_restricted_key');
+        if (!hasBreaker && !hasKey) {
+          this.audio.playUiSound('locked');
+          this.showWhisper(
+            'Forensic Wing sealed — energize the Rear Doctor Foyer Breaker Cabinet and bring the Restricted Wing Key (Nurses’ Station Records).'
+          );
+          return;
+        }
+        if (!hasBreaker) {
+          this.audio.playUiSound('locked');
+          this.showWhisper(
+            'Electromagnetic lock unpowered — energize the Rear Doctor Foyer Breaker Cabinet (I UP · II DN · III UP).'
+          );
+          return;
+        }
+        if (!hasKey) {
+          this.audio.playUiSound('locked');
+          this.showWhisper(
+            'Breaker energized, deadbolt locked — retrieve the Restricted Wing Key from Nurses’ Station Records.'
+          );
+          return;
+        }
+      }
+      const firstUnlock =
+        !this.unlockedDoors.has('door_forensic_enter') &&
+        !this.unlockedDoors.has('swing_restricted_wing_door');
+      this.unlockedDoors.add('door_forensic_enter');
+      this.unlockedDoors.add('swing_restricted_wing_door');
+      this.audio.playUiSound(firstUnlock ? 'unlock' : 'click');
+      this.firstFloorReturnPos.set(8.7, 1.65, -9.1);
+      this.firstFloorReturnYaw = Math.PI;
+      this.beginZoneTransition(
+        'forensic_wing',
+        new THREE.Vector3(0, 1.65, -2.0),
+        0,
+        'FORENSIC WING // STANDALONE PAVILION',
+        firstUnlock
+          ? 'Unlocked the Restricted Forensic Wing Airlock. Cold steel-tiled corridors stretch north toward Mortuary, Autopsy, and Detention.'
+          : 'Entered the Standalone Forensic Wing.',
+        true
+      );
+      return;
+    }
+
+    if (item.id === 'door_forensic_exit') {
+      this.audio.playUiSound('click');
+      this.beginZoneTransition(
+        'first_floor',
+        new THREE.Vector3(8.7, 1.65, -9.1),
+        Math.PI,
+        'FLOOR 1F // REAR DOCTOR FOYER',
+        'Returned to Floor 1F Rear Doctor Foyer.'
+      );
+      return;
+    }
+
     if (item.id === 'door_prison_enter') {
       const hasAccess =
         this.directorsPass ||
@@ -2147,8 +2418,6 @@ export class GameEngine {
       const firstUnlock = !this.unlockedDoors.has('door_prison_enter');
       this.unlockedDoors.add('door_prison_enter');
       this.audio.playUiSound(firstUnlock ? 'unlock' : 'click');
-      this.firstFloorReturnPos.set(5.7, 1.65, -55.0);
-      this.firstFloorReturnYaw = -Math.PI / 2;
       this.beginZoneTransition(
         'prison',
         undefined,
@@ -2183,8 +2452,6 @@ export class GameEngine {
       const firstUnlock = !this.unlockedDoors.has('door_autopsy_enter');
       this.unlockedDoors.add('door_autopsy_enter');
       this.audio.playUiSound(firstUnlock ? 'unlock' : 'click');
-      this.firstFloorReturnPos.set(8.15, 1.65, -58.5);
-      this.firstFloorReturnYaw = Math.PI / 2;
       this.beginZoneTransition(
         'autopsy',
         undefined,
@@ -2211,8 +2478,6 @@ export class GameEngine {
       const firstUnlock = !this.unlockedDoors.has('door_mortuary_enter');
       this.unlockedDoors.add('door_mortuary_enter');
       this.audio.playUiSound(firstUnlock ? 'unlock' : 'click');
-      this.firstFloorReturnPos.set(8.15, 1.65, -40.5);
-      this.firstFloorReturnYaw = Math.PI / 2;
       this.beginZoneTransition(
         'mortuary',
         undefined,
@@ -2228,42 +2493,36 @@ export class GameEngine {
 
     if (item.id === 'door_ward1_exit') {
       this.audio.playUiSound('click');
-      const retPos = this.firstFloorReturnPos.clone();
-      const retYaw = this.firstFloorReturnYaw;
       this.beginZoneTransition(
         'first_floor',
-        retPos,
-        retYaw,
-        'FLOOR 1X // WEST CORRIDOR',
-        'Returned to First Floor West Corridor.'
+        new THREE.Vector3(-15.95, 1.65, 5.2),
+        -Math.PI / 2,
+        'FLOOR 1F // WEST CORRIDOR',
+        'Returned to Floor 1F West Corridor.'
       );
       return;
     }
 
     if (item.id === 'door_ward2_exit') {
       this.audio.playUiSound('click');
-      const retPos = this.firstFloorReturnPos.clone();
-      const retYaw = this.firstFloorReturnYaw;
       this.beginZoneTransition(
         'first_floor',
-        retPos,
-        retYaw,
-        'FLOOR 1X // EAST CORRIDOR',
-        'Returned to First Floor East Corridor.'
+        new THREE.Vector3(15.35, 1.65, 3.2),
+        Math.PI / 2,
+        'FLOOR 1F // EAST CORRIDOR',
+        'Returned to Floor 1F East Corridor.'
       );
       return;
     }
 
     if (item.id === 'door_prison_exit') {
       this.audio.playUiSound('click');
-      const retPos = this.firstFloorReturnPos.clone();
-      const retYaw = this.firstFloorReturnYaw;
       this.beginZoneTransition(
-        'first_floor',
-        retPos,
-        retYaw,
-        'FLOOR 1X // DETENTION VESTIBULE',
-        'Returned to Floor 1X Detention Security Vestibule.'
+        'forensic_wing',
+        new THREE.Vector3(-3.6, 1.65, -43.25),
+        -Math.PI / 2,
+        'FORENSIC WING // DETENTION VESTIBULE',
+        'Returned to Forensic Wing Detention Security Vestibule.'
       );
       return;
     }
@@ -2286,14 +2545,12 @@ export class GameEngine {
 
     if (item.id === 'door_basement_exit') {
       this.audio.playUiSound('click');
-      const retPos = this.firstFloorReturnPos.clone();
-      const retYaw = this.firstFloorReturnYaw;
       this.beginZoneTransition(
         'first_floor',
-        retPos,
-        retYaw,
-        'FLOOR 1X // POWER & UTILITY PLANT',
-        'Ascended stairwell to Floor 1X Power & Utility Plant.'
+        new THREE.Vector3(25.5, -1.95, -15.3),
+        Math.PI,
+        'FLOOR 1F // POWER & UTILITY PLANT',
+        'Ascended stairwell to Power & Utility Plant.'
       );
       return;
     }
@@ -2324,21 +2581,40 @@ export class GameEngine {
       return;
     }
 
-    if (item.id === 'door_autopsy_exit' || item.id === 'door_mortuary_exit') {
+    if (item.id === 'door_autopsy_exit') {
       this.audio.playUiSound('click');
-      const retPos = this.firstFloorReturnPos.clone();
-      const retYaw = this.firstFloorReturnYaw;
       this.beginZoneTransition(
-        'first_floor',
-        retPos,
-        retYaw,
-        'FLOOR 1X // NORTH SERVICE SPINE',
-        'Returned to Floor 1X North Service Spine.'
+        'forensic_wing',
+        new THREE.Vector3(0.35, 1.65, -46.5),
+        Math.PI / 2,
+        'FORENSIC WING // SERVICE SPINE',
+        'Returned to Standalone Forensic Service Spine.'
+      );
+      return;
+    }
+
+    if (item.id === 'door_mortuary_exit') {
+      this.audio.playUiSound('click');
+      this.beginZoneTransition(
+        'forensic_wing',
+        new THREE.Vector3(0.35, 1.65, -34.5),
+        Math.PI / 2,
+        'FORENSIC WING // SERVICE SPINE',
+        'Returned to Standalone Forensic Service Spine.'
       );
     }
   }
 
   private resolveAreaLabel(x: number, z: number): string {
+    if (this.zoneId === 'forensic_wing') {
+      if (x >= 3.2 && z >= -5.2 && z <= -2.0) return 'Staff Freight Elevator Cab (1F ↔ B1-E)';
+      if (z >= -6.0) return 'Forensic Airlock & Security Vestibule';
+      if (x > 1.8 && x <= 8.0 && z >= -18.0 && z <= -10.5) return 'Coroner’s Office & Records';
+      if (x > 8.0 && z >= -18.0 && z <= -10.5) return 'Evidence & Specimen Vault';
+      if (x > 1.8 && z >= -26.5 && z <= -20.5) return 'Body Intake & Bio-Decontam Bay';
+      if (x < -1.8 && z >= -47.0 && z <= -39.5) return 'Detention Security Vestibule';
+      return 'Restricted Forensic Service Spine';
+    }
     if (this.zoneId === 'ward_01') {
       return x < -11.0 ? 'Ward 1 Bathrooms' : 'Ward 01 Male';
     }
@@ -2383,6 +2659,20 @@ export class GameEngine {
       if (x >= 10.0 && z < -3.2) return 'Basement Maintenance Shop';
       return 'Sub-Level Pipe & Sump Tunnels';
     }
+    if (this.zoneId === 'basement_service') {
+      if (x >= 11.4 && x <= 14.6 && z >= 10.0) return 'Staff Service / Freight Elevator Cab';
+      if (x >= 14.6 && z >= 10.0) return 'Chemical & Cold Solvent Storage';
+      if (x >= 8.0 && z >= 2.6) return 'Freight Lift Vestibule & Receiving Bay';
+      if (x >= 0.0 && x < 8.0 && z >= 2.6) return 'Orderly Break & Locker Alcove';
+      if (x >= -9.0 && x < 0.0 && z >= 2.6) return 'Electrical Switchgear & Pump Annex';
+      if (x >= -18.0 && x < -9.0 && z >= 2.6) return 'Flooded Sump & Drainage Passage';
+      if (x >= 10.0 && z <= -2.6) return 'Freight Ramp & Street Roll-Up Dock';
+      if (x >= 0.0 && x < 10.0 && z <= -2.6) return 'Bulk Medical & Sterile Supply Depot';
+      if (x >= -10.0 && x < 0.0 && z <= -2.6) return 'Sealed Patient Records & Microfilm Vault';
+      if (x < -10.0 && z <= -2.6) return 'Decommissioned Equipment & Gurney Yard';
+      if (x < -18.0) return 'Sealed 1974 Concrete Bulkhead';
+      return 'Central Sub-Level Service Gallery';
+    }
     if (this.zoneId === 'second_floor') {
       if (x >= 6.2 && x <= 8.6 && z >= 7.2 && z <= 9.4) return '2F Patient Elevator Cab';
       if (x >= -6.2 && x <= 6.2 && z >= 5.0) return '2F Elevator Lobby & Reception';
@@ -2423,7 +2713,7 @@ export class GameEngine {
       return 'Patient Dayroom Lounge';
     }
 
-    if (z >= 9.6) {
+    if (this.zoneId === 'first_floor' && z >= 9.6) {
       if (x >= -17.4 && x < -14.2 && z >= 13.0 && z <= 16.8) return 'Men’s Public Restroom';
       if (x >= -14.2 && x < -11.0 && z >= 13.0 && z <= 16.8) return 'Women’s Public Restroom';
       if (x < -11.0) return 'West Lobby & Restroom Alcove';
@@ -2432,6 +2722,50 @@ export class GameEngine {
       if (x >= 14.4 && x <= 16.8 && z >= 9.6 && z <= 12.2) return 'Patient Elevator Cab';
       if (x > 11.0) return 'East Stretcher Elevator Vestibule';
       return 'Main Hospital Waiting Hall · Lobby';
+    }
+
+    if (this.zoneId === 'inpatient_wing') {
+      if (x >= -18.2 && x <= -14.8 && z >= -12.0 && z <= -7.5) return 'NW Inpatient Access Corridor';
+      if (x >= -14.8 && x < -11.9 && z >= -12.0 && z <= -8.2) return 'Clean Linen & Sterile Supply';
+      if (x >= -11.9 && x <= -9.0 && z >= -12.0 && z <= -8.2) return 'Soiled Utility & Med Prep';
+      if (x >= -31.6 && x <= -23.6 && z >= -12.0 && z <= -5.8) return 'Family Visiting Lounge';
+      if (x >= -39.6 && x < -31.6 && z >= -15.5 && z <= -8.5) return 'Physical Therapy & Rehabilitation';
+      if (x >= -22.4 && x <= -18.4 && z >= -18.0 && z <= -14.0) return 'Central Inpatient Nursing Station';
+      if (x >= -9.0 && x <= -6.0 && z >= -15.5 && z <= -12.0) return 'Patient Wing Shared Bath & Shower';
+      if (x >= -31.6 && x < -9.0 && z >= -15.5 && z <= -12.0) return 'Inpatient Nursing Concourse';
+      if (x >= -13.8 && x <= -10.6 && z >= -42.5 && z < -15.5) return 'General Patient Corridor (Rooms 1–12)';
+      if (x >= -18.4 && x < -13.8 && z >= -42.5 && z < -15.5) {
+        if (z > -20.0) return 'Patient Room 1';
+        if (z > -24.5) return 'Patient Room 2';
+        if (z > -29.0) return 'Patient Room 3';
+        if (z > -33.5) return 'Patient Room 4';
+        if (z > -38.0) return 'Patient Room 9';
+        return 'Patient Room 10';
+      }
+      if (x > -10.6 && x <= -6.0 && z >= -42.5 && z < -15.5) {
+        if (z > -20.0) return 'Patient Room 5';
+        if (z > -24.5) return 'Patient Room 6';
+        if (z > -29.0) return 'Patient Room 7';
+        if (z > -33.5) return 'Patient Room 8';
+        if (z > -38.0) return 'Patient Room 11';
+        return 'Patient Room 12';
+      }
+      if (x >= -33.0 && x <= -26.8 && z >= -37.5 && z < -34.5) return 'Isolation Scrub Anteroom';
+      if (x >= -35.0 && x <= -24.8 && z >= -41.5 && z < -37.5) return 'Isolation Suite ISO-12';
+      if (x >= -31.6 && x <= -28.2 && z >= -34.5 && z < -15.5) return 'Private Nursing Suites Corridor';
+      if (x >= -37.4 && x < -31.6 && z >= -34.5 && z < -15.5) {
+        if (z >= -22.3) return 'Private Nursing Suite 1';
+        if (z >= -25.0) return 'Suite 1 En-Suite Bath';
+        if (z >= -31.8) return 'Private Nursing Suite 2';
+        return 'Suite 2 En-Suite Bath';
+      }
+      if (x > -28.2 && x <= -22.4 && z >= -34.5 && z < -15.5) {
+        if (z >= -22.3) return 'Private Nursing Suite 3';
+        if (z >= -25.0) return 'Suite 3 En-Suite Bath';
+        if (z >= -31.8) return 'Private Nursing Suite 4';
+        return 'Suite 4 En-Suite Bath';
+      }
+      return 'Inpatient Nursing Concourse';
     }
 
     if (x >= 24.3 && x <= 26.7 && z < -10.1 && z >= -16.4) {
@@ -2457,6 +2791,10 @@ export class GameEngine {
       return 'East Service Corridor';
     }
 
+    if (x >= -18.2 && x < -14.8 && z >= -7.5 && z < -1.8) {
+      return 'NW Inpatient Wing Vestibule';
+    }
+
     if (x >= -14.8 && x < -10.8 && z >= -7.5 && z < -1.8) {
       return 'Medicine Storage Room 01';
     }
@@ -2472,92 +2810,23 @@ export class GameEngine {
       return 'Doctor Room 4 (Cardiology)';
     }
 
-    if (x >= 9.4 && x <= 14.8 && z >= -7.5 && z < -1.8) {
+    if (x >= 10.4 && x <= 15.6 && z >= -7.5 && z < -1.8) {
       return 'Outpatient Cast & Vitals Clinic';
     }
 
-    if (x >= 7.0 && x <= 9.4 && z >= -10.5 && z < -1.8) {
+    if (x >= 7.0 && x <= 10.4 && z >= -10.5 && z < -1.8) {
       return 'East Clinical Access Passage';
     }
 
-    if (x >= -8.2 && x <= 9.4 && z >= -10.5 && z < -7.5) {
-      return 'Rear Doctor Foyer · Forensic Door';
+    if (x >= -8.2 && x <= 10.4 && z >= -10.5 && z < -7.5) {
+      return 'Rear Doctor Foyer · Forensic Portal';
     }
 
-    if (x >= -1.6 && x <= 5.0 && z >= -14.5 && z < -10.5) {
-      return 'Doctors’ Lounge & Clinical Charting';
+    if (x >= -4.2 && x <= 5.8 && z >= -17.5 && z < -10.5) {
+      return 'Doctors’ Lounge & Staff Suite';
     }
 
-    // Separate NW Inpatient & Private Nursing Care Wing
-    if (x >= -17.4 && x <= -14.8 && z >= -12.0 && z < -1.8) {
-      return 'NW Inpatient Access Corridor';
-    }
-    if (x >= -14.8 && x < -11.8 && z >= -12.0 && z <= -8.2) {
-      return 'Clean Linen & Sterile Supply';
-    }
-    if (x >= -11.8 && x <= -8.8 && z >= -12.0 && z <= -8.2) {
-      return 'Soiled Utility & Med Prep';
-    }
-    if (x >= -17.6 && x <= -13.6 && z >= -17.8 && z <= -14.0) {
-      return 'Central Inpatient Nursing Station';
-    }
-    if (x >= -6.4 && x <= -2.4 && z >= -15.5 && z <= -12.0) {
-      return 'Patient Wing Shared Bath & Shower';
-    }
-    if (x >= -26.0 && x < -6.4 && z >= -15.5 && z <= -12.0) {
-      return 'Inpatient Nursing Concourse';
-    }
-    if (x >= -9.0 && x <= -6.4 && z >= -33.5 && z < -15.5) {
-      return 'General Patient Wing Corridor';
-    }
-    if (x >= -13.6 && x < -9.0 && z >= -33.5 && z < -15.5) {
-      if (z > -20.0) return 'Patient Room 1';
-      if (z > -24.5) return 'Patient Room 2';
-      if (z > -29.0) return 'Patient Room 3';
-      return 'Patient Room 4';
-    }
-    if (x > -6.4 && x <= -1.8 && z >= -33.5 && z < -15.5) {
-      if (z > -20.0) return 'Patient Room 5';
-      if (z > -24.5) return 'Patient Room 6';
-      if (z > -29.0) return 'Patient Room 7';
-      return 'Patient Room 8';
-    }
-
-    // Separate Private Nursing Suites 1-4 & En-Suite Baths
-    if (x >= -26.0 && x <= -23.4 && z >= -34.5 && z < -15.5) {
-      return 'Private Nursing Suites Corridor';
-    }
-    if (x >= -31.8 && x < -26.0 && z >= -34.5 && z < -15.5) {
-      if (z >= -22.3) return 'Private Nursing Suite 1';
-      if (z >= -25.0) return 'Suite 1 En-Suite Bath';
-      if (z >= -31.8) return 'Private Nursing Suite 2';
-      return 'Suite 2 En-Suite Bath';
-    }
-    if (x > -23.4 && x <= -17.6 && z >= -34.5 && z < -15.5) {
-      if (z >= -22.3) return 'Private Nursing Suite 3';
-      if (z >= -25.0) return 'Suite 3 En-Suite Bath';
-      if (z >= -31.8) return 'Private Nursing Suite 4';
-      return 'Suite 4 En-Suite Bath';
-    }
-
-    // Separate Restricted NE Forensic & Detention Wing
-    if (x >= 9.4 && x <= 15.4 && z >= -24.5 && z <= -17.5) {
-      return 'Coroner’s Office & Records';
-    }
-    if (x > 15.4 && x <= 21.4 && z >= -24.5 && z <= -17.5) {
-      return 'Evidence & Specimen Vault';
-    }
-    if (x >= 9.4 && x <= 17.4 && z >= -30.5 && z <= -25.5) {
-      return 'Body Intake & Bio-Decontam Bay';
-    }
-    if (x >= 4.4 && x < 7.0 && z >= -58.2 && z <= -51.8) {
-      return 'Detention Security Vestibule';
-    }
-    if (x >= 7.0 && x <= 9.4 && z >= -60.5 && z < -10.5) {
-      return 'Restricted North Forensic Spine';
-    }
-
-    if (x >= -17.4 && x <= 16.8 && z >= -1.8 && z < 0.4) {
+    if (x >= -18.2 && x <= 16.8 && z >= -1.8 && z < 0.4) {
       return 'North Cross-Corridor';
     }
 
@@ -2580,6 +2849,8 @@ export class GameEngine {
     return this.computeFloorYAt(this.playerPos.x, this.playerPos.z) + 1.65;
   }
 
+  private static readonly DOOR_PLAYER_RADIUS = 0.28;
+
   private isPositionBlocked(x: number, z: number, colliders: AabbCollider[]): boolean {
     const r = 0.34;
     for (const c of colliders) {
@@ -2589,6 +2860,210 @@ export class GameEngine {
       }
     }
     return false;
+  }
+
+  private closestPointOnSegment2D(
+    px: number,
+    pz: number,
+    ax: number,
+    az: number,
+    bx: number,
+    bz: number
+  ): { cx: number; cz: number; dist: number } {
+    const abx = bx - ax;
+    const abz = bz - az;
+    const lenSq = abx * abx + abz * abz;
+    const t = lenSq > 1e-8 ? Math.max(0, Math.min(1, ((px - ax) * abx + (pz - az) * abz) / lenSq)) : 0;
+    const cx = ax + abx * t;
+    const cz = az + abz * t;
+    return { cx, cz, dist: Math.hypot(px - cx, pz - cz) };
+  }
+
+  private isDoorVerticallyRelevant(door: SwingingDoor): boolean {
+    const feetY = this.playerPos.y - 1.65;
+    return feetY >= door.baseY - 0.5 && feetY <= door.baseY + door.height;
+  }
+
+  private getDoorLeafHit(
+    x: number,
+    z: number,
+    door: SwingingDoor
+  ): { cx: number; cz: number; dist: number; minDist: number; theta: number; isSecond: boolean } | null {
+    if (!this.isDoorVerticallyRelevant(door)) return null;
+    const inset = 0.04;
+    const len = Math.max(inset + 0.05, door.leafWidth - 0.01);
+    const minDist = GameEngine.DOOR_PLAYER_RADIUS + door.leafHalfThickness;
+
+    let best: { cx: number; cz: number; dist: number; minDist: number; theta: number; isSecond: boolean } | null = null;
+
+    const testLeaf = (px: number, pz: number, theta: number, isSecond: boolean): void => {
+      const cosT = Math.cos(theta);
+      const sinT = Math.sin(theta);
+      const ax = px + cosT * inset;
+      const az = pz - sinT * inset;
+      const bx = px + cosT * len;
+      const bz = pz - sinT * len;
+      const hit = this.closestPointOnSegment2D(x, z, ax, az, bx, bz);
+      if (hit.dist < minDist && (!best || hit.dist < best.dist)) {
+        best = { cx: hit.cx, cz: hit.cz, dist: hit.dist, minDist, theta, isSecond };
+      }
+    };
+
+    testLeaf(door.pivot.position.x, door.pivot.position.z, door.baseRotY + door.currentAngle, false);
+    if (door.secondPivot && door.secondBaseRotY !== undefined) {
+      testLeaf(
+        door.secondPivot.position.x,
+        door.secondPivot.position.z,
+        door.secondBaseRotY - door.currentAngle,
+        true
+      );
+    }
+
+    return best;
+  }
+
+  private getMinDoorLeafDistance(x: number, z: number, door: SwingingDoor): number {
+    const inset = 0.04;
+    const len = Math.max(inset + 0.05, door.leafWidth - 0.01);
+    const calc = (px: number, pz: number, theta: number): number => {
+      const cosT = Math.cos(theta);
+      const sinT = Math.sin(theta);
+      return this.closestPointOnSegment2D(
+        x,
+        z,
+        px + cosT * inset,
+        pz - sinT * inset,
+        px + cosT * len,
+        pz - sinT * len
+      ).dist;
+    };
+    let dMin = calc(door.pivot.position.x, door.pivot.position.z, door.baseRotY + door.currentAngle);
+    if (door.secondPivot && door.secondBaseRotY !== undefined) {
+      dMin = Math.min(
+        dMin,
+        calc(door.secondPivot.position.x, door.secondPivot.position.z, door.secondBaseRotY - door.currentAngle)
+      );
+    }
+    return dMin;
+  }
+
+  private findBlockingSwingingDoor(
+    x: number,
+    z: number,
+    doors: SwingingDoor[],
+    ignoreDoorId?: string,
+    fromX?: number,
+    fromZ?: number
+  ): { door: SwingingDoor; cx: number; cz: number; dist: number; minDist: number; theta: number; isSecond: boolean } | null {
+    let worst: {
+      door: SwingingDoor;
+      cx: number;
+      cz: number;
+      dist: number;
+      minDist: number;
+      theta: number;
+      isSecond: boolean;
+    } | null = null;
+    for (const door of doors) {
+      if (ignoreDoorId && door.id === ignoreDoorId) continue;
+      const hit = this.getDoorLeafHit(x, z, door);
+      if (!hit) continue;
+      // If the player started slightly overlapping this leaf, permit movement that strictly separates from it
+      if (fromX !== undefined && fromZ !== undefined) {
+        const curDist = this.getMinDoorLeafDistance(fromX, fromZ, door);
+        if (curDist < hit.minDist - 0.001 && hit.dist > curDist + 0.0002) {
+          continue;
+        }
+      }
+      if (!worst || hit.dist < worst.dist) {
+        worst = { door, ...hit };
+      }
+    }
+    return worst;
+  }
+
+  private isWorldPositionBlocked(
+    x: number,
+    z: number,
+    colliders: AabbCollider[],
+    doors: SwingingDoor[],
+    ignoreDoorId?: string,
+    fromX?: number,
+    fromZ?: number
+  ): boolean {
+    if (this.isPositionBlocked(x, z, colliders)) return true;
+    return this.findBlockingSwingingDoor(x, z, doors, ignoreDoorId, fromX, fromZ) !== null;
+  }
+
+  private resolveSwingingDoorPush(
+    door: SwingingDoor,
+    prevAngle: number,
+    nextAngle: number,
+    colliders: AabbCollider[],
+    allDoors: SwingingDoor[]
+  ): boolean {
+    let px = this.playerPos.x;
+    let pz = this.playerPos.z;
+    let moved = false;
+
+    for (let iter = 0; iter < 2; iter++) {
+      const hit = this.getDoorLeafHit(px, pz, door);
+      if (!hit) break;
+
+      const vx = px - hit.cx;
+      const vz = pz - hit.cz;
+      let nx: number;
+      let nz: number;
+      if (hit.dist > 1e-4) {
+        nx = vx / hit.dist;
+        nz = vz / hit.dist;
+      } else {
+        const dTheta = (hit.isSecond ? -1 : 1) * (nextAngle - prevAngle);
+        const dir = dTheta >= 0 ? 1 : -1;
+        nx = -Math.sin(hit.theta) * dir;
+        nz = -Math.cos(hit.theta) * dir;
+      }
+
+      const pushDist = hit.minDist - hit.dist + 0.008;
+      const candidates: Array<[number, number]> = [
+        [px + nx * pushDist, pz + nz * pushDist],
+      ];
+      if (Math.abs(nx) > 0.15) {
+        candidates.push([px + Math.sign(nx) * Math.min(0.32, pushDist / Math.abs(nx)), pz]);
+      }
+      if (Math.abs(nz) > 0.15) {
+        candidates.push([px, pz + Math.sign(nz) * Math.min(0.32, pushDist / Math.abs(nz))]);
+      }
+
+      let resolved = false;
+      for (const [tx, tz] of candidates) {
+        if (Math.hypot(tx - px, tz - pz) > 0.36) continue;
+        if (this.isWorldPositionBlocked(tx, tz, colliders, allDoors, door.id)) continue;
+        const postDist = this.getMinDoorLeafDistance(tx, tz, door);
+        if (postDist >= hit.minDist - 0.003 || postDist > hit.dist + 0.004) {
+          px = tx;
+          pz = tz;
+          moved = true;
+          resolved = true;
+          break;
+        }
+      }
+
+      if (!resolved) {
+        return false;
+      }
+    }
+
+    // Final safety check against both leaves after push
+    if (this.getDoorLeafHit(px, pz, door)) {
+      return false;
+    }
+
+    if (moved) {
+      this.playerPos.x = px;
+      this.playerPos.z = pz;
+    }
+    return true;
   }
 
   private resolveFloorSurface(x: number, z: number): FloorSurface {
@@ -2667,18 +3142,77 @@ export class GameEngine {
     const dz = (_forwardVec.z * moveF + _rightVec.z * moveR) * speed * dt;
 
     let movedDist = 0;
-    if (Math.abs(dx) > 0.0001) {
-      const nx = this.playerPos.x + dx;
-      if (!this.isPositionBlocked(nx, this.playerPos.z, zone.colliders)) {
-        movedDist += Math.abs(dx);
-        this.playerPos.x = nx;
-      }
-    }
-    if (Math.abs(dz) > 0.0001) {
-      const nz = this.playerPos.z + dz;
-      if (!this.isPositionBlocked(this.playerPos.x, nz, zone.colliders)) {
-        movedDist += Math.abs(dz);
-        this.playerPos.z = nz;
+    const startX = this.playerPos.x;
+    const startZ = this.playerPos.z;
+    const stepMag = Math.hypot(dx, dz);
+    if (stepMag > 0.0001) {
+      const targetX = startX + dx;
+      const targetZ = startZ + dz;
+      const staticFullBlocked = this.isPositionBlocked(targetX, targetZ, zone.colliders);
+      const doorHit = !staticFullBlocked
+        ? this.findBlockingSwingingDoor(targetX, targetZ, zone.swingingDoors, undefined, startX, startZ)
+        : null;
+
+      if (!staticFullBlocked && !doorHit) {
+        this.playerPos.x = targetX;
+        this.playerPos.z = targetZ;
+        movedDist = stepMag;
+      } else {
+        let slidAlongLeaf = false;
+        if (doorHit && doorHit.dist > 1e-4) {
+          const nx = (targetX - doorHit.cx) / doorHit.dist;
+          const nz = (targetZ - doorHit.cz) / doorHit.dist;
+          const tx = -nz;
+          const tz = nx;
+          const proj = dx * tx + dz * tz;
+          if (Math.abs(proj) > 0.0001) {
+            const sx = startX + tx * proj;
+            const sz = startZ + tz * proj;
+            if (!this.isWorldPositionBlocked(sx, sz, zone.colliders, zone.swingingDoors, undefined, startX, startZ)) {
+              this.playerPos.x = sx;
+              this.playerPos.z = sz;
+              movedDist = Math.abs(proj);
+              slidAlongLeaf = true;
+            }
+          }
+        }
+
+        if (!slidAlongLeaf) {
+          if (Math.abs(dx) > 0.0001) {
+            const nx = this.playerPos.x + dx;
+            if (
+              !this.isWorldPositionBlocked(
+                nx,
+                this.playerPos.z,
+                zone.colliders,
+                zone.swingingDoors,
+                undefined,
+                this.playerPos.x,
+                this.playerPos.z
+              )
+            ) {
+              movedDist += Math.abs(dx);
+              this.playerPos.x = nx;
+            }
+          }
+          if (Math.abs(dz) > 0.0001) {
+            const nz = this.playerPos.z + dz;
+            if (
+              !this.isWorldPositionBlocked(
+                this.playerPos.x,
+                nz,
+                zone.colliders,
+                zone.swingingDoors,
+                undefined,
+                this.playerPos.x,
+                this.playerPos.z
+              )
+            ) {
+              movedDist += Math.abs(dz);
+              this.playerPos.z = nz;
+            }
+          }
+        }
       }
     }
 
@@ -2785,10 +3319,31 @@ export class GameEngine {
     if (!zone) return;
 
     for (const d of zone.swingingDoors) {
-      d.currentAngle = THREE.MathUtils.damp(d.currentAngle, d.targetAngle, 10, dt);
+      const prevAngle = d.currentAngle;
+      const nextAngle = THREE.MathUtils.damp(prevAngle, d.targetAngle, 10, dt);
+      const angleDelta = Math.abs(nextAngle - prevAngle);
+      d.currentAngle = nextAngle;
+
+      if (angleDelta > 0.0004 && !this.elevatorRide && !this.zoneTransition) {
+        const ok = this.resolveSwingingDoorPush(d, prevAngle, nextAngle, zone.colliders, zone.swingingDoors);
+        if (!ok) {
+          d.currentAngle = prevAngle;
+        }
+      }
+
       d.pivot.rotation.y = d.baseRotY + d.currentAngle;
       if (d.secondPivot && d.secondBaseRotY !== undefined) {
         d.secondPivot.rotation.y = d.secondBaseRotY - d.currentAngle;
+      }
+
+      if (!d.isDouble && Math.abs(d.currentAngle - prevAngle) > 0.0001) {
+        const rotY = d.baseRotY + d.currentAngle;
+        d.interactable.hitBox.position.set(
+          d.pivot.position.x + Math.cos(rotY) * (d.leafWidth * 0.5),
+          d.worldPos.y,
+          d.pivot.position.z - Math.sin(rotY) * (d.leafWidth * 0.5)
+        );
+        d.interactable.hitBox.rotation.y = rotY;
       }
     }
 
@@ -3201,7 +3756,7 @@ export class GameEngine {
           id: 'marbas_reception',
           cond: () =>
             this.playerPos.z < 12.6 &&
-            this.playerPos.z > 4.2 &&
+            this.playerPos.z > 2.2 &&
             Math.abs(this.playerPos.x) < 5.5 &&
             Math.hypot(this.playerPos.x - 1.2, this.playerPos.z - 7.1) >= 3.3 &&
             this.inventoryItems.has('item_opd_key'),
@@ -3274,6 +3829,20 @@ export class GameEngine {
       }
       if (!this.collectedNotes.has('note_thorne_diary') || !this.collectedNotes.has('note_thorne_ledger')) {
         return 'Search Dr. Thorne’s Hidden Basement Lab (North-East) for his Diary & 1976-Delta Surgical Ledger.';
+      }
+    }
+    if (this.zoneId === 'basement_service') {
+      if (!this.collectedNotes.has('note_b1e_manifest') || !this.collectedNotes.has('note_b1e_bulkhead')) {
+        return 'Explore the isolated B1-East Supply & Records Vault (north-west) and inspect the 1974 sealed bulkhead, or ride the Freight Lift back to the Forensic Airlock.';
+      }
+      return 'Sub-Level B1-East records collected — ride the Staff Freight Elevator back to the Forensic Airlock.';
+    }
+    if (this.zoneId === 'inpatient_wing') {
+      if (!this.inventoryItems.has('item_prison_key')) {
+        return 'Search Patient Room 7 (Rooms 1–12 Hall) for the Detention Block Key, and inspect Isolation Suite ISO-12 beyond the Private Suites.';
+      }
+      if (!this.collectedNotes.has('note_inpatient_isolation')) {
+        return 'Inspect Isolation Suite ISO-12 (north of Private Suites), Physical Therapy, and the Family Lounge, or return south to Floor 1F.';
       }
     }
     if (this.zoneId === 'second_floor') {
@@ -3538,45 +4107,47 @@ export class GameEngine {
             }
             if (!ride.switched && ride.timer >= 1.35) {
               ride.switched = true;
-              this.loadZone(ride.targetZone, true);
-              if (ride.targetZone === 'first_floor') {
-                this.playerPos.set(7.4, 1.65, 8.3);
-                this.yaw = Math.PI / 2;
-                this.pitch = 0;
-              }
+              this.loadZone(ride.targetZone, false);
+              this.playerPos.set(ride.destPos[0], ride.destPos[1], ride.destPos[2]);
+              this.yaw = ride.destYaw;
+              this.pitch = 0;
+              this.camera.position.set(this.playerPos.x, this.playerPos.y, this.playerPos.z);
+              this.camera.rotation.set(this.pitch, this.yaw, this.rollBank);
               this.manualCutTear = 0.26;
               this.audio.playUiSound('elevator_chime');
-              const destDoorId =
-                ride.targetZone === 'second_floor'
-                  ? 'sliding_elevator_door_2f'
-                  : 'sliding_elevator_door';
-              const destDoor = this.currentZone?.slidingDoors.find((d) => d.id === destDoorId);
+              const destDoor = this.currentZone?.slidingDoors.find((d) => d.id === ride.destDoorId);
               if (destDoor) {
-                destDoor.isOpen = true;
-                destDoor.targetSlide = destDoor.slideDist;
-                destDoor.collider.active = false;
-                destDoor.interactable.subLabel = 'Close Elevator Doors';
+                destDoor.isOpen = false;
+                destDoor.currentSlide = 0;
+                destDoor.targetSlide = 0;
+                destDoor.collider.active = true;
               }
-              this.audio.playUiSound('elevator_gate');
-              if (ride.targetZone === 'second_floor') {
-                this.triggerChapterCard('second_floor');
+              if (ride.triggerChapter) {
+                this.triggerChapterCard(ride.targetZone);
               }
-              this.cutBanner =
-                ride.targetZone === 'second_floor'
-                  ? 'FLOOR 2X // MENTAL WARDS, PSYCHIATRY & ADMIN'
-                  : 'FLOOR 1X // ENTRANCE & RECEPTION';
+              this.cutBanner = ride.bannerText;
               this.cutBannerTimer = 2.0;
               this.saveCheckpoint();
               this.emitHud();
             }
+            if (ride.switched && !ride.doorOpened && ride.timer >= 1.62) {
+              ride.doorOpened = true;
+              const destDoor = this.currentZone?.slidingDoors.find((d) => d.id === ride.destDoorId);
+              if (destDoor) {
+                destDoor.isOpen = true;
+                destDoor.targetSlide = destDoor.slideDist;
+                destDoor.collider.active = false;
+                destDoor.interactable.subLabel =
+                  ride.destDoorId.includes('service_elevator')
+                    ? 'Close Freight Gates'
+                    : 'Close Elevator Doors';
+              }
+              this.audio.playUiSound('elevator_gate');
+            }
             if (ride.timer >= ride.duration) {
-              const arrived2f = ride.targetZone === 'second_floor';
+              const whisper = ride.arrivalWhisper;
               this.elevatorRide = null;
-              this.showWhisper(
-                arrived2f
-                  ? 'Arrived at Floor 2X — Mental Wards, Psychiatry & Admin.'
-                  : 'Returned to Floor 1X Elevator Lobby.'
-              );
+              this.showWhisper(whisper);
             }
             this.updateBatteryAndOptics(dt);
             this.updateWorldAnimations(dt);
@@ -3591,6 +4162,8 @@ export class GameEngine {
                 this.yaw = tr.targetYaw ?? 0;
                 this.pitch = 0;
               }
+              this.camera.position.copy(this.playerPos);
+              this.camera.rotation.set(this.pitch, this.yaw, this.rollBank);
               if (tr.cutBannerText) {
                 this.cutBanner = tr.cutBannerText;
                 this.cutBannerTimer = 2.0;

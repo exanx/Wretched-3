@@ -74,8 +74,18 @@ export const ZONE_METADATA: Record<
 > = {
   first_floor: {
     title: 'Wretchwood State Hospital — First Floor (1F)',
-    subtitle: '1984 Tape · Reception, Staff Lockers, OPD, Patient Wing & Service Spine',
+    subtitle: 'Grand Lobby, Triage & Admissions, Outpatient Clinics, Doctors 1–4 & Utility Plant',
     tapeMarker: 'WSH-1984 // FLOOR 1F',
+  },
+  inpatient_wing: {
+    title: 'Wretchwood State Hospital — Inpatient & Nursing Wing',
+    subtitle: 'Standalone NW Wing · Rooms 1–12, Private Suites, Rehab, Family Lounge & Isolation',
+    tapeMarker: 'WSH-1984 // INPATIENT',
+  },
+  forensic_wing: {
+    title: 'Wretchwood State Hospital — Restricted Forensic Wing',
+    subtitle: 'Standalone Pavilion · Airlock, B1-East Freight Lift, Coroner, Vault, Detention & Suite Z',
+    tapeMarker: 'WSH-1984 // FORENSIC',
   },
   second_floor: {
     title: 'Wretchwood State Hospital — Second Floor (2F)',
@@ -117,13 +127,28 @@ export const ZONE_METADATA: Record<
     subtitle: 'Bricked-Up Boiler Wall, Dr. Thorne’s Hidden Lab & Sump Tunnels',
     tapeMarker: 'WSH-1984 // BASEMENT',
   },
+  basement_service: {
+    title: 'Wretchwood State Hospital — Sub-Level B1-East Service Annex',
+    subtitle: 'Staff Freight Elevator · Central Supply, Sealed Archives & Loading Dock',
+    tapeMarker: 'WSH-1984 // B1-EAST',
+  },
 };
 
 export const CHAPTER_CARDS: Record<ZoneId, ChapterCardData> = {
   first_floor: {
-    number: '1984 // 1F',
-    title: 'Wretchwood State Hospital',
+    number: '1984 // FLOOR 1F',
+    title: 'Grand Lobby & Clinical Core',
     subtitle: 'PI Blake Williams · Elizabeth Franklin Missing Since Feb 1978',
+  },
+  inpatient_wing: {
+    number: '1984 // INPATIENT',
+    title: 'Inpatient & Private Nursing Wing',
+    subtitle: 'Rooms 1–12, Private Suites, Rehab Therapy, Family Lounge & Isolation',
+  },
+  forensic_wing: {
+    number: '1984 // RESTRICTED',
+    title: 'Forensic & Detention Wing',
+    subtitle: 'Standalone Pavilion · Freight Lift to B1-East, Coroner, Cold Storage & Suite Z',
   },
   second_floor: {
     number: 'Floor 2F',
@@ -164,6 +189,11 @@ export const CHAPTER_CARDS: Record<ZoneId, ChapterCardData> = {
     number: 'Sub-Level',
     title: 'Boiler Room & Thorne’s Lab',
     subtitle: 'Bricked-Up False Wall, Hidden Surgical Ledger & Marbas’s Lair',
+  },
+  basement_service: {
+    number: 'Sub-Level B1-E',
+    title: 'Central Supply & Freight Annex',
+    subtitle: 'Isolated Staff Basement · Sealed 1974 Bulkhead & Archive Vault',
   },
 };
 
@@ -496,6 +526,45 @@ export const NOTES: NoteRecord[] = [
       'Those who struggled left bloody smears across the padded walls of Cells 2B-2 and 2B-4 before vanishing upstairs to Room 204.',
     ],
     clueHighlight: 'Padded wall smears & unsegregated locks trace Thorne’s pattern of abuse to Room 204',
+  },
+  {
+    id: 'note_b1e_bulkhead',
+    code: 'ENG-74',
+    title: 'Sub-Level Bulkhead Seal Order (No. 74-09)',
+    author: 'Chief Facilities Engineer R. Halvorsen',
+    date: 'October 1974',
+    zone: 'basement_service',
+    body: [
+      'Per Superintendent Dr. Aris Thorne’s direct memorandum, the west service tunnel linking Central Supply (B1-East) to the Boiler Plant has been poured solid with reinforced concrete.',
+      'Supply orderlies and night receiving crews are strictly forbidden from using the Utility Plant stairs. All bulk linen, microfilm crates, and chemical drums travel exclusively via the Forensic Airlock Freight Elevator.',
+    ],
+    clueHighlight: 'B1-East Supply Annex was sealed off from the Boiler Plant in 1974 to isolate Dr. Thorne’s west tunnels',
+  },
+  {
+    id: 'note_b1e_manifest',
+    code: 'INV-78',
+    title: 'Microfilm Vault Transfer Manifest (Feb 1978)',
+    author: 'Records Clerk M. DeVries',
+    date: 'February 1978',
+    zone: 'basement_service',
+    body: [
+      'Two steel banker boxes labeled "WARD 02 / OB-76-DELTA" and one unnumbered lime-sack pallet arrived on the staff freight lift after 02:00 without a receiving signature.',
+      'By morning the lime sacks were gone—signed out by Thorne personally to the Utility Plant side—and the Microfilm Vault padlock had been changed twice.',
+    ],
+    clueHighlight: 'Unlogged February 1978 lime & OB-76-Delta transfers passed through the B1-East Freight Lift',
+  },
+  {
+    id: 'note_inpatient_isolation',
+    code: 'ISO-12',
+    title: 'Negative-Pressure Isolation Chart — North Wing',
+    author: 'Charge Nurse H. Lindqvist · Inpatient Care',
+    date: 'February 1978',
+    zone: 'inpatient_wing',
+    body: [
+      'Rooms 9 through 12 were quiet all evening, yet the negative-pressure alarm on the North Isolation Suite tripped twice after midnight while the airlock seal remained intact.',
+      'Maintenance logged an unusual low-frequency hum carried straight up from the forensic wing’s east freight shaft whenever the sub-level hoist moved. Families waiting in the West Lounge were escorted out before dawn.',
+    ],
+    clueHighlight: 'Expanded Inpatient Wing isolation suite logged after-hours vibration from the Forensic Airlock freight lift',
   },
 ];
 

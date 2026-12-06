@@ -541,7 +541,8 @@
       <button type="button" class="nav-tab active" data-floor="all">All Premise Levels</button>
       <button type="button" class="nav-tab" data-floor="1f">First Floor (1F)</button>
       <button type="button" class="nav-tab" data-floor="2f">Second Floor (2F)</button>
-      <button type="button" class="nav-tab" data-floor="b1">Basement (B1)</button>
+      <button type="button" class="nav-tab" data-floor="b1">Basement (B1-W)</button>
+      <button type="button" class="nav-tab" data-floor="b1e">Service B1-East</button>
     </nav>
     <button type="button" class="topbar-action" id="btnPrint">Print Blueprint</button>
   </header>
@@ -551,7 +552,7 @@
       <div>
         <h2 class="section-label">Survey Controls</h2>
         <input id="searchBox" type="search" class="search-input" placeholder="Search room, ward, cell, or key..." />
-        <p class="meta-line mono" id="roomCountLine">116 named spaces · Scale 1m = 1 world unit</p>
+        <p class="meta-line mono" id="roomCountLine">129 named spaces · Scale 1m = 1 world unit</p>
       </div>
 
       <div>
@@ -611,8 +612,8 @@
       <!-- FLOOR 1F -->
       <section class="floor-card" data-floor-section="1f">
         <div class="floor-header">
-          <h2 class="floor-title">First Floor (Plan 1X) — Grand Lobby, Outpatient Clinics, Isolated Inpatient Wing &amp; Forensic Wing</h2>
-          <span class="floor-sub mono">76 rooms · Grounds 136m × 130m · Bldg Span X: −47.4..+46.8m, Z: −66.5..+18.4m</span>
+          <h2 class="floor-title">First Floor (Plan 1X) — Unified Grand Lobby &amp; Clinical Core, Standalone Inpatient Wing &amp; Forensic Wing</h2>
+          <span class="floor-sub mono">86 spaces (3 standalone 1F zones + B1-East Freight Lift in Forensic Airlock) · Grounds 136m × 130m · Bldg Span X: −47.4..+46.8m, Z: −66.5..+18.4m</span>
         </div>
         <div class="svg-viewport">
           <svg id="svg1F" class="blueprint" viewBox="-71 -81 142 136" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -630,14 +631,25 @@
         </div>
       </section>
 
-      <!-- SUB-LEVEL BASEMENT -->
+      <!-- SUB-LEVEL BASEMENT (UTILITY PLANT STAIRS) -->
       <section class="floor-card" data-floor-section="b1">
         <div class="floor-header">
-          <h2 class="floor-title">Sub-Level Basement — Boiler &amp; Chiller Plant · Tunnels · Laundry · Thorne’s Hidden Lab</h2>
-          <span class="floor-sub mono">10 spaces · Sub-Level Span 40.4m × 24.5m · Stair Link to 1F Power &amp; Utility Plant</span>
+          <h2 class="floor-title">Sub-Level Basement (B1-West) — Boiler &amp; Chiller Plant · Tunnels · Laundry · Thorne’s Hidden Lab</h2>
+          <span class="floor-sub mono">10 spaces · Sub-Level Span 40.4m × 24.5m · Stair Link to 1F Power &amp; Utility Plant (No link to B1-East)</span>
         </div>
         <div class="svg-viewport">
           <svg id="svgB1" class="blueprint" viewBox="-20 -16 48 31" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </section>
+
+      <!-- SUB-LEVEL B1-EAST (ISOLATED STAFF FREIGHT ANNEX) -->
+      <section class="floor-card" data-floor-section="b1e">
+        <div class="floor-header">
+          <h2 class="floor-title">Sub-Level B1-East — Central Supply · Sealed Microfilm Archives · Freight Loading Annex (Isolated)</h2>
+          <span class="floor-sub mono">11 spaces · Span 42.0m × 26.0m · Staff Freight Elevator Only (Sealed 1974 Bulkhead — No Passage to Boiler Plant)</span>
+        </div>
+        <div class="svg-viewport">
+          <svg id="svgB1E" class="blueprint" viewBox="-27 -16 50 34" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
       </section>
     </main>
@@ -655,7 +667,7 @@
         grounds: { x1: -68, z1: -78, x2: 68, z2: 52, drive: { x1: -6.2, z1: 18.4, x2: 6.2, z2: 34.4 } },
         rooms: [
           // 1F GRAND LOBBY & SUPPORT SUITE
-          { id: '1f_lobby', floor: '1F Grand Lobby', name: 'Main Waiting Hall · Entrance', short: ['MAIN WAITING HALL', 'ENTRANCE'], x1: -11.0, z1: 9.6, x2: 11.0, z2: 18.4, type: 'corridor', info: 'Expanded public Waiting Hall with dual bench islands, hospital directory board, and South Exit Doors (z = +18.4) requiring the Main Entrance Exit Key plus both Elizabeth & Elena truths.' },
+          { id: '1f_lobby', floor: '1F Grand Lobby', name: 'Main Waiting Hall · Entrance', short: ['MAIN WAITING HALL', 'ENTRANCE'], x1: -11.0, z1: 9.6, x2: 11.0, z2: 18.4, type: 'corridor', info: 'Expanded public Waiting Hall with symmetrical multi-chair rows (3 rows West, 3 rows East) aligned north toward the Triage & Admissions glass teller panes, hospital directory board, and South Exit Doors (z = +18.4).' },
           { id: '1f_alc_w', floor: '1F Grand Lobby', name: 'West Lobby & Restroom Alcove', short: ['LOBBY', 'ALCOVE W'], x1: -17.4, z1: 9.6, x2: -11.0, z2: 13.0, type: 'corridor', info: 'West lobby alcove linking Main Waiting Hall to public restrooms and West Outpatient Corridor.' },
           { id: '1f_mens', floor: '1F Grand Lobby', name: 'Men’s Public Restroom', short: ['MEN’S', 'RESTROOM'], x1: -17.4, z1: 13.0, x2: -14.2, z2: 16.8, type: 'ward', info: 'Public men’s restroom with twin toilet stalls, urinal, and washbasin.' },
           { id: '1f_womens', floor: '1F Grand Lobby', name: 'Women’s Public Restroom', short: ['WOMEN’S', 'RESTROOM'], x1: -14.2, z1: 13.0, x2: -11.0, z2: 16.8, type: 'ward', info: 'Public women’s restroom with twin toilet stalls and double vanity.' },
@@ -679,50 +691,60 @@
           { id: '1f_dr2', floor: '1F Clinical Suites', name: 'Doctor Room 2 · Radiology', short: ['DR. 2', 'RAD.'], x1: -4.4, z1: -7.5, x2: -0.6, z2: -1.8, type: 'clinical', info: 'Dr. E. Marlowe, M.D. Wall X-ray lightbox and anatomical chart.' },
           { id: '1f_dr3', floor: '1F Clinical Suites', name: 'Doctor Room 3 · Neurology', short: ['DR. 3', 'NEURO.'], x1: -0.6, z1: -7.5, x2: 3.2, z2: -1.8, type: 'clinical', marker: 'Code 4812', info: 'Dr. S. Kress, M.D. Chalkboard displays Autopsy Wing keypad code 4812.' },
           { id: '1f_dr4', floor: '1F Clinical Suites', name: 'Doctor Room 4 · Cardiology', short: ['DR. 4', 'CARDIO.'], x1: 3.2, z1: -7.5, x2: 7.0, z2: -1.8, type: 'clinical', info: 'Dr. A. Mercer, M.D. ECG monitor cart and diagnostic charts.' },
-          { id: '1f_eaccess', floor: '1F Clinical Suites', name: 'East Clinical Access Passage', short: ['CLIN.', 'ACCESS'], x1: 7.0, z1: -10.5, x2: 9.4, z2: -1.8, type: 'corridor', info: 'Access passage east of Doctor Room 4 leading to Rear Doctor Foyer and Restricted Forensic Door.' },
-          { id: '1f_vitals', floor: '1F Clinical Suites', name: 'Outpatient Cast & Vitals Clinic', short: ['CAST &', 'VITALS'], x1: 9.4, z1: -7.5, x2: 14.8, z2: -1.8, type: 'clinical', info: 'Relocated outpatient cast & ECG vitals room opening north off the North Cross-Corridor.' },
-          { id: '1f_foyer', floor: '1F Clinical Suites', name: 'Rear Doctor Foyer · Forensic Door', short: ['REAR DOCTOR FOYER', 'BREAKER + FORENSIC DOOR'], x1: -8.2, z1: -10.5, x2: 9.4, z2: -7.5, type: 'corridor', marker: 'Breaker Cabinet', info: 'Houses the Service Breaker Cabinet (30A Fuse, I UP · II DN · III UP), Doctors’ Lounge doorway, and Restricted Forensic Wing Double Door (requires Breaker + Restricted Wing Key).' },
-          { id: '1f_dr_lounge', floor: '1F Clinical Suites', name: 'Doctors’ Lounge & Clinical Charting', short: ['DOCTORS’ LOUNGE', 'CHARTING'], x1: -1.6, z1: -14.5, x2: 5.0, z2: -10.5, type: 'clinical', info: 'Physician charting & break suite accessed directly from the Rear Doctor Foyer behind Consultation Rooms 1–4.' },
+          { id: '1f_eaccess', floor: '1F Clinical Suites', name: 'East Clinical Access Passage', short: ['CLIN.', 'ACCESS'], x1: 7.0, z1: -10.5, x2: 10.4, z2: -1.8, type: 'corridor', info: 'Widened 3.4m access passage east of Doctor Room 4 with centered 2.0m archway leading to Rear Doctor Foyer and Standalone Forensic Portal.' },
+          { id: '1f_vitals', floor: '1F Clinical Suites', name: 'Outpatient Cast & Vitals Clinic', short: ['CAST &', 'VITALS'], x1: 10.4, z1: -7.5, x2: 15.6, z2: -1.8, type: 'clinical', info: 'Relocated outpatient cast & ECG vitals room opening north off the North Cross-Corridor.' },
+          { id: '1f_foyer', floor: '1F Clinical Suites', name: 'Rear Doctor Foyer · Forensic Portal', short: ['REAR DOCTOR FOYER', 'BREAKER + FORENSIC PORTAL'], x1: -8.2, z1: -10.5, x2: 10.4, z2: -7.5, type: 'corridor', marker: 'Breaker Cabinet', info: 'Houses the Service Breaker Cabinet (30A Fuse, I UP · II DN · III UP), Doctors’ Lounge double doorway, and centered Restricted Forensic Wing Portal Double Door (requires Breaker + Restricted Wing Key).' },
+          { id: '1f_dr_lounge', floor: '1F Clinical Suites', name: 'Doctors’ Lounge & Staff Suite (10m × 7m)', short: ['DOCTORS’ LOUNGE', 'SOFA & LOCKERS'], x1: -4.2, z1: -17.5, x2: 5.8, z2: -10.5, type: 'clinical', info: 'Expanded 10m × 7m physician suite behind Consultation Rooms 1–4 featuring L-shaped vinyl sofa lounge, coffee table, floor lamp, 6 steel staff lockers with oak bench, dual charting desks, X-ray lightbox, and pantry sink/coffee urn.' },
 
-          // SEPARATE NW INPATIENT & NURSING CARE WING (ISOLATED FROM FORENSICS)
-          { id: '1f_nw_corr', floor: '1F Inpatient Wing (NW)', name: 'NW Inpatient Access Corridor', short: ['NW INPATIENT', 'CORRIDOR'], x1: -17.4, z1: -12.0, x2: -14.8, z2: -1.8, type: 'corridor', info: 'North-west access corridor separating regular patient care cleanly from the north-east Forensic Wing.' },
-          { id: '1f_linen', floor: '1F Inpatient Wing (NW)', name: 'Clean Linen & Sterile Supply', short: ['CLEAN', 'LINEN'], x1: -14.8, z1: -12.0, x2: -11.8, z2: -8.2, type: 'clinical', info: 'Clean inpatient bedding and sterile dressing cart room.' },
-          { id: '1f_soiled', floor: '1F Inpatient Wing (NW)', name: 'Soiled Utility & Med Prep', short: ['SOILED', 'UTILITY'], x1: -11.8, z1: -12.0, x2: -8.8, z2: -8.2, type: 'clinical', info: 'Utility rinse sink and ward medication preparation cabinet.' },
-          { id: '1f_inpat_conc', floor: '1F Inpatient Wing (NW)', name: 'Inpatient Nursing Concourse', short: ['INPATIENT CONCOURSE'], x1: -26.0, z1: -15.5, x2: -6.4, z2: -12.0, type: 'corridor', info: 'Main inpatient hub linking Private Nursing Suites 1–4 (West), Central Nursing Hub (T-junction), Patient Wing Bath, and General Patient Rooms 1–8 (East).' },
-          { id: '1f_inpat_nurse', floor: '1F Inpatient Wing (NW)', name: 'Central Inpatient Nursing Station', short: ['CENTRAL', 'NURSING HUB'], x1: -17.6, z1: -17.8, x2: -13.6, z2: -14.0, type: 'clinical', info: 'Centralized glass-walled ward nursing station overlooking the Inpatient Concourse T-junction between Private Suites and General Patient Rooms.' },
-          { id: '1f_pw_bath', floor: '1F Inpatient Wing (NW)', name: 'Patient Wing Shared Bath & Shower', short: ['PATIENT', 'BATH'], x1: -6.4, z1: -15.5, x2: -2.4, z2: -12.0, type: 'ward', info: 'Shared inpatient toilet stalls, washbasin, and curtained assisted shower bay serving General Patient Rooms 1–8.' },
-          { id: '1f_pw_corr', floor: '1F Inpatient Wing (NW)', name: 'General Patient Wing Corridor', short: ['PATIENT', 'HALL'], x1: -9.0, z1: -33.5, x2: -6.4, z2: -15.5, type: 'corridor', info: 'Double-loaded inpatient corridor serving Patient Rooms 1–4 (West) and 5–8 (East).' },
-          { id: '1f_pr1', floor: '1F Inpatient Wing (NW)', name: 'Patient Room 1', short: ['ROOM 1'], x1: -13.6, z1: -20.0, x2: -9.0, z2: -15.5, type: 'ward', info: 'General patient bay with hospital bed, privacy curtain, and courtyard window.' },
-          { id: '1f_pr2', floor: '1F Inpatient Wing (NW)', name: 'Patient Room 2', short: ['ROOM 2'], x1: -13.6, z1: -24.5, x2: -9.0, z2: -20.0, type: 'ward', info: 'West patient room bay with overturned visitor chair.' },
-          { id: '1f_pr3', floor: '1F Inpatient Wing (NW)', name: 'Patient Room 3', short: ['ROOM 3'], x1: -13.6, z1: -29.0, x2: -9.0, z2: -24.5, type: 'ward', info: 'West patient room bay.' },
-          { id: '1f_pr4', floor: '1F Inpatient Wing (NW)', name: 'Patient Room 4 (Sealed / Unlit)', short: ['ROOM 4'], x1: -13.6, z1: -33.5, x2: -9.0, z2: -29.0, type: 'ward', info: 'Permanently dark north-west patient room referenced by IR graffiti (“ROOM 4 WAS SEALED”).' },
-          { id: '1f_pr5', floor: '1F Inpatient Wing (NW)', name: 'Patient Room 5', short: ['ROOM 5'], x1: -6.4, z1: -20.0, x2: -1.8, z2: -15.5, type: 'ward', info: 'East patient room bay.' },
-          { id: '1f_pr6', floor: '1F Inpatient Wing (NW)', name: 'Patient Room 6', short: ['ROOM 6'], x1: -6.4, z1: -24.5, x2: -1.8, z2: -20.0, type: 'ward', info: 'East patient room bay.' },
-          { id: '1f_pr7', floor: '1F Inpatient Wing (NW)', name: 'Patient Room 7', short: ['ROOM 7'], x1: -6.4, z1: -29.0, x2: -1.8, z2: -24.5, type: 'ward', marker: 'Prison Key', info: 'East patient room bay containing Prisoner Block Gate Key and spare camera battery on nightstand.' },
-          { id: '1f_pr8', floor: '1F Inpatient Wing (NW)', name: 'Patient Room 8', short: ['ROOM 8'], x1: -6.4, z1: -33.5, x2: -1.8, z2: -29.0, type: 'ward', info: 'North-east patient room bay.' },
+          // STANDALONE NW INPATIENT & NURSING CARE WING (WARM IVORY PLASTER & CREAM WAINSCOTING)
+          { id: '1f_nw_corr', floor: 'Standalone Inpatient Wing (NW)', name: 'NW Inpatient Access Corridor', short: ['NW INPATIENT', 'CORRIDOR'], x1: -18.2, z1: -12.0, x2: -14.8, z2: 0.4, type: 'corridor', info: '3.4m north-west access corridor: sage-green outer vestibule (z: −7.5..−1.8) inside Main Clinical Hub, opening through standalone portal double doors (z = −7.5) into the warm ivory plaster Inpatient Care Wing.' },
+          { id: '1f_linen', floor: 'Standalone Inpatient Wing (NW)', name: 'Clean Linen & Sterile Supply', short: ['CLEAN', 'LINEN'], x1: -14.8, z1: -12.0, x2: -11.9, z2: -8.2, type: 'clinical', info: 'Clean inpatient bedding and sterile dressing cart room.' },
+          { id: '1f_soiled', floor: 'Standalone Inpatient Wing (NW)', name: 'Soiled Utility & Med Prep', short: ['SOILED', 'UTILITY'], x1: -11.9, z1: -12.0, x2: -9.0, z2: -8.2, type: 'clinical', info: 'Utility rinse sink and ward medication preparation cabinet.' },
+          { id: '1f_family_lounge', floor: 'Standalone Inpatient Wing (NW)', name: 'Family Visiting Lounge', short: ['FAMILY', 'LOUNGE'], x1: -31.6, z1: -12.0, x2: -23.6, z2: -5.8, type: 'ward', info: 'Warm timber-floored visiting lounge off the Inpatient Concourse with vinyl sofas, low tables, floor lamps, magazine rack, and water station.' },
+          { id: '1f_therapy', floor: 'Standalone Inpatient Wing (NW)', name: 'Physical Therapy & Rehabilitation', short: ['PHYSICAL', 'THERAPY'], x1: -39.6, z1: -15.5, x2: -31.6, z2: -8.5, type: 'clinical', info: 'Rehabilitation studio at the west end of the Inpatient Concourse equipped with parallel gait bars, exercise mats, therapy plinth, posture mirror, and wheelchairs.' },
+          { id: '1f_inpat_conc', floor: 'Standalone Inpatient Wing (NW)', name: 'Inpatient Nursing Concourse', short: ['INPATIENT CONCOURSE'], x1: -31.6, z1: -15.5, x2: -9.0, z2: -12.0, type: 'corridor', info: 'Warm ivory plaster inpatient hub linking Physical Therapy (West), Family Visiting Lounge (South-West), Private Nursing Suites 1–4, Central Nursing Hub, Shared Bath, and General Patient Rooms 1–12.' },
+          { id: '1f_inpat_nurse', floor: 'Standalone Inpatient Wing (NW)', name: 'Central Inpatient Nursing Station', short: ['CENTRAL', 'NURSING HUB'], x1: -22.4, z1: -18.0, x2: -18.4, z2: -14.0, type: 'clinical', info: 'Centralized glass-walled ward nursing station overlooking the Inpatient Concourse T-junction between Private Suites and General Patient Rooms.' },
+          { id: '1f_pw_bath', floor: 'Standalone Inpatient Wing (NW)', name: 'Patient Wing Shared Bath & Shower', short: ['PATIENT', 'BATH'], x1: -9.0, z1: -15.5, x2: -6.0, z2: -12.0, type: 'ward', info: 'Shared inpatient toilet stalls, washbasin, and curtained assisted shower bay serving General Patient Rooms 1–12.' },
+          { id: '1f_pw_corr', floor: 'Standalone Inpatient Wing (NW)', name: 'General Patient Wing Corridor (Rooms 1–12)', short: ['PATIENT', 'HALL 1–12'], x1: -13.8, z1: -42.5, x2: -10.6, z2: -15.5, type: 'corridor', info: 'Extended 3.2m double-loaded inpatient corridor serving Patient Rooms 1–4 & 9–10 (West) and 5–8 & 11–12 (East).' },
+          { id: '1f_pr1', floor: 'Standalone Inpatient Wing (NW)', name: 'Patient Room 1', short: ['ROOM 1'], x1: -18.4, z1: -20.0, x2: -13.8, z2: -15.5, type: 'ward', info: 'General patient bay with hospital bed, privacy curtain, and courtyard window.' },
+          { id: '1f_pr2', floor: 'Standalone Inpatient Wing (NW)', name: 'Patient Room 2', short: ['ROOM 2'], x1: -18.4, z1: -24.5, x2: -13.8, z2: -20.0, type: 'ward', info: 'West patient room bay with overturned visitor chair.' },
+          { id: '1f_pr3', floor: 'Standalone Inpatient Wing (NW)', name: 'Patient Room 3', short: ['ROOM 3'], x1: -18.4, z1: -29.0, x2: -13.8, z2: -24.5, type: 'ward', info: 'West patient room bay.' },
+          { id: '1f_pr4', floor: 'Standalone Inpatient Wing (NW)', name: 'Patient Room 4 (Sealed / Unlit)', short: ['ROOM 4'], x1: -18.4, z1: -33.5, x2: -13.8, z2: -29.0, type: 'ward', info: 'Permanently dark west patient room referenced by IR graffiti (“ROOM 4 WAS SEALED”).' },
+          { id: '1f_pr9', floor: 'Standalone Inpatient Wing (NW)', name: 'Patient Room 9', short: ['ROOM 9'], x1: -18.4, z1: -38.0, x2: -13.8, z2: -33.5, type: 'ward', info: 'Extended north-west general patient bay with bed, bedside stand, and courtyard window.' },
+          { id: '1f_pr10', floor: 'Standalone Inpatient Wing (NW)', name: 'Patient Room 10', short: ['ROOM 10'], x1: -18.4, z1: -42.5, x2: -13.8, z2: -38.0, type: 'ward', info: 'North-west terminus patient bay.' },
+          { id: '1f_pr5', floor: 'Standalone Inpatient Wing (NW)', name: 'Patient Room 5', short: ['ROOM 5'], x1: -10.6, z1: -20.0, x2: -6.0, z2: -15.5, type: 'ward', info: 'East patient room bay.' },
+          { id: '1f_pr6', floor: 'Standalone Inpatient Wing (NW)', name: 'Patient Room 6', short: ['ROOM 6'], x1: -10.6, z1: -24.5, x2: -6.0, z2: -20.0, type: 'ward', info: 'East patient room bay.' },
+          { id: '1f_pr7', floor: 'Standalone Inpatient Wing (NW)', name: 'Patient Room 7', short: ['ROOM 7'], x1: -10.6, z1: -29.0, x2: -6.0, z2: -24.5, type: 'ward', marker: 'Prison Key', info: 'East patient room bay containing Prisoner Block Gate Key and spare camera battery on nightstand.' },
+          { id: '1f_pr8', floor: 'Standalone Inpatient Wing (NW)', name: 'Patient Room 8', short: ['ROOM 8'], x1: -10.6, z1: -33.5, x2: -6.0, z2: -29.0, type: 'ward', info: 'East patient room bay.' },
+          { id: '1f_pr11', floor: 'Standalone Inpatient Wing (NW)', name: 'Patient Room 11', short: ['ROOM 11'], x1: -10.6, z1: -38.0, x2: -6.0, z2: -33.5, type: 'ward', info: 'Extended north-east general patient bay.' },
+          { id: '1f_pr12', floor: 'Standalone Inpatient Wing (NW)', name: 'Patient Room 12', short: ['ROOM 12'], x1: -10.6, z1: -42.5, x2: -6.0, z2: -38.0, type: 'ward', info: 'North-east terminus patient bay.' },
 
-          // SEPARATE PRIVATE NURSING SUITES 1–4 + EN-SUITE BATHS
-          { id: '1f_priv_corr', floor: '1F Private Nursing (NW)', name: 'Private Nursing Suites Corridor', short: ['PRIVATE', 'CORRIDOR'], x1: -26.0, z1: -34.5, x2: -23.4, z2: -15.5, type: 'corridor', info: 'Dedicated private nursing corridor separated by double doors from the Inpatient Concourse.' },
-          { id: '1f_pns1', floor: '1F Private Nursing (NW)', name: 'Private Nursing Suite 1', short: ['PRIVATE', 'SUITE 1'], x1: -31.8, z1: -22.3, x2: -26.0, z2: -15.5, type: 'ward', info: 'Private care suite with hospital bed, nursing desk, visitor seating, and En-Suite Bath 1.' },
-          { id: '1f_pns1_bath', floor: '1F Private Nursing (NW)', name: 'Suite 1 En-Suite Bath', short: ['BATH 1'], x1: -31.8, z1: -25.0, x2: -26.0, z2: -22.3, type: 'ward', info: 'Private tiled en-suite bathroom for Suite 1.' },
-          { id: '1f_pns2', floor: '1F Private Nursing (NW)', name: 'Private Nursing Suite 2', short: ['PRIVATE', 'SUITE 2'], x1: -31.8, z1: -31.8, x2: -26.0, z2: -25.0, type: 'ward', info: 'North-west private nursing suite with En-Suite Bath 2.' },
-          { id: '1f_pns2_bath', floor: '1F Private Nursing (NW)', name: 'Suite 2 En-Suite Bath', short: ['BATH 2'], x1: -31.8, z1: -34.5, x2: -26.0, z2: -31.8, type: 'ward', info: 'Private tiled en-suite bathroom for Suite 2.' },
-          { id: '1f_pns3', floor: '1F Private Nursing (NW)', name: 'Private Nursing Suite 3', short: ['PRIVATE', 'SUITE 3'], x1: -23.4, z1: -22.3, x2: -17.6, z2: -15.5, type: 'ward', info: 'East-side private nursing suite with En-Suite Bath 3.' },
-          { id: '1f_pns3_bath', floor: '1F Private Nursing (NW)', name: 'Suite 3 En-Suite Bath', short: ['BATH 3'], x1: -23.4, z1: -25.0, x2: -17.6, z2: -22.3, type: 'ward', info: 'Private tiled en-suite bathroom for Suite 3.' },
-          { id: '1f_pns4', floor: '1F Private Nursing (NW)', name: 'Private Nursing Suite 4', short: ['PRIVATE', 'SUITE 4'], x1: -23.4, z1: -31.8, x2: -17.6, z2: -25.0, type: 'ward', info: 'North-east private nursing suite with En-Suite Bath 4.' },
-          { id: '1f_pns4_bath', floor: '1F Private Nursing (NW)', name: 'Suite 4 En-Suite Bath', short: ['BATH 4'], x1: -23.4, z1: -34.5, x2: -17.6, z2: -31.8, type: 'ward', info: 'Unlit private en-suite bathroom for Suite 4.' },
+          // PRIVATE NURSING SUITES 1–4 + EN-SUITE BATHS + RESPIRATORY ISOLATION ISO-12
+          { id: '1f_priv_corr', floor: 'Standalone Inpatient Wing (NW)', name: 'Private Nursing Suites Corridor', short: ['PRIVATE', 'CORRIDOR'], x1: -31.6, z1: -34.5, x2: -28.2, z2: -15.5, type: 'corridor', info: 'Widened 3.4m private nursing corridor connecting the Inpatient Concourse south to Respiratory Isolation Suite ISO-12 north.' },
+          { id: '1f_pns1', floor: 'Standalone Inpatient Wing (NW)', name: 'Private Nursing Suite 1', short: ['PRIVATE', 'SUITE 1'], x1: -37.4, z1: -22.3, x2: -31.6, z2: -15.5, type: 'ward', info: 'Private care suite with hospital bed, nursing desk, visitor seating, Painting #23, and En-Suite Bath 1.' },
+          { id: '1f_pns1_bath', floor: 'Standalone Inpatient Wing (NW)', name: 'Suite 1 En-Suite Bath', short: ['BATH 1'], x1: -37.4, z1: -25.0, x2: -31.6, z2: -22.3, type: 'ward', info: 'Private tiled en-suite bathroom for Suite 1.' },
+          { id: '1f_pns2', floor: 'Standalone Inpatient Wing (NW)', name: 'Private Nursing Suite 2', short: ['PRIVATE', 'SUITE 2'], x1: -37.4, z1: -31.8, x2: -31.6, z2: -25.0, type: 'ward', info: 'North-west private nursing suite with Painting #24 and En-Suite Bath 2.' },
+          { id: '1f_pns2_bath', floor: 'Standalone Inpatient Wing (NW)', name: 'Suite 2 En-Suite Bath', short: ['BATH 2'], x1: -37.4, z1: -34.5, x2: -31.6, z2: -31.8, type: 'ward', info: 'Private tiled en-suite bathroom for Suite 2.' },
+          { id: '1f_pns3', floor: 'Standalone Inpatient Wing (NW)', name: 'Private Nursing Suite 3', short: ['PRIVATE', 'SUITE 3'], x1: -28.2, z1: -22.3, x2: -22.4, z2: -15.5, type: 'ward', info: 'East-side private nursing suite with Painting #25 and En-Suite Bath 3.' },
+          { id: '1f_pns3_bath', floor: 'Standalone Inpatient Wing (NW)', name: 'Suite 3 En-Suite Bath', short: ['BATH 3'], x1: -28.2, z1: -25.0, x2: -22.4, z2: -22.3, type: 'ward', info: 'Private tiled en-suite bathroom for Suite 3.' },
+          { id: '1f_pns4', floor: 'Standalone Inpatient Wing (NW)', name: 'Private Nursing Suite 4', short: ['PRIVATE', 'SUITE 4'], x1: -28.2, z1: -31.8, x2: -22.4, z2: -25.0, type: 'ward', info: 'North-east private nursing suite with Painting #26 and En-Suite Bath 4.' },
+          { id: '1f_pns4_bath', floor: 'Standalone Inpatient Wing (NW)', name: 'Suite 4 En-Suite Bath', short: ['BATH 4'], x1: -28.2, z1: -34.5, x2: -22.4, z2: -31.8, type: 'ward', info: 'Unlit private en-suite bathroom for Suite 4.' },
+          { id: '1f_iso_ante', floor: 'Standalone Inpatient Wing (NW)', name: 'Isolation Scrub Anteroom', short: ['ISO', 'ANTEROOM'], x1: -33.0, z1: -37.5, x2: -26.8, z2: -34.5, type: 'pathology', info: 'Sanitary scrub airlock with gowning cabinet, handwash sink, and dual observation windows looking into Isolation Suite ISO-12.' },
+          { id: '1f_iso_12', floor: 'Standalone Inpatient Wing (NW)', name: 'Respiratory Isolation Suite ISO-12', short: ['ISOLATION', 'ISO-12'], x1: -35.0, z1: -41.5, x2: -24.8, z2: -37.5, type: 'evidence', marker: 'ISO-12 Log', info: 'Negative-pressure steel-ceiling isolation chamber with oxygen cylinders, vitals monitor, spare battery, and Quarantine Chart ISO-12.' },
 
-          // RESTRICTED NE FORENSIC & DETENTION WING (ISOLATED >=10M FROM PATIENT WINGS)
-          { id: '1f_spine', floor: '1F Restricted Forensic (NE)', name: 'Restricted North Forensic Spine', short: ['FORENSIC', 'SPINE'], x1: 7.0, z1: -60.5, x2: 9.4, z2: -10.5, type: 'corridor', marker: 'Keypad 4812', info: 'Isolated north forensic corridor behind the Rear Doctor Foyer Double Door. Connects Coroner, Evidence Vault, Body Intake, Mortuary, Autopsy, and Detention.' },
-          { id: '1f_coroner', floor: '1F Restricted Forensic (NE)', name: 'Coroner’s Office & Records', short: ['CORONER', 'OFFICE'], x1: 9.4, z1: -24.5, x2: 15.4, z2: -17.5, type: 'pathology', info: 'Forensic coroner administrative office with case filing cabinets and specimen shelf.' },
-          { id: '1f_ev_vault', floor: '1F Restricted Forensic (NE)', name: 'Evidence & Specimen Vault', short: ['EVIDENCE', 'VAULT'], x1: 15.4, z1: -24.5, x2: 21.4, z2: -17.5, type: 'pathology', info: 'Locked pathology specimen storage room behind Coroner’s Office.' },
-          { id: '1f_intake', floor: '1F Restricted Forensic (NE)', name: 'Body Intake & Bio-Decontam Bay', short: ['BODY INTAKE', 'DECONTAM'], x1: 9.4, z1: -30.5, x2: 17.4, z2: -25.5, type: 'pathology', info: 'Stainless intake transfer table and biohazard decontamination wash bay.' },
-          { id: '1f_det_vest', floor: '1F Restricted Forensic (NE)', name: 'Detention Security Vestibule', short: ['DET.', 'VEST.'], x1: 4.4, z1: -58.2, x2: 7.0, z2: -51.8, type: 'prison', info: 'Restricted security vestibule linking the Forensic Spine west into the Prisoner Detention Block.' },
+          // STANDALONE RESTRICTED FORENSIC & DETENTION WING (STEEL-GRAY LABORATORY SUBWAY TILE)
+          { id: '1f_for_airlock', floor: 'Standalone Forensic Wing', name: 'Forensic Airlock & Security Vestibule', short: ['FORENSIC', 'AIRLOCK'], x1: 6.2, z1: -16.5, x2: 11.2, z2: -10.5, type: 'pathology', info: 'Standalone zone entry airlock (6.4m × 6.0m interior, steel-gray lab subway tile) reached via locked Rear Doctor Foyer portal (Breaker + Restricted Wing Key). East wall houses the relocated Staff Freight Elevator beside the “LOG EVERY BODY” IR warning.' },
+          { id: '1f_freight_lift', floor: 'Standalone Forensic Wing', name: 'Staff Service / Freight Elevator (Airlock ↔ B1-E)', short: ['FREIGHT LIFT', '1F↔B1-E'], x1: 11.2, z1: -15.7, x2: 15.0, z2: -12.5, type: 'utility', info: 'Relocated large ribbed-steel freight lift mounted on the east wall of the Forensic Airlock (“LOG EVERY BODY” side). Requires Backup Generator power; descends directly to the isolated Sub-Level B1-East Supply & Archives Annex.' },
+          { id: '1f_spine', floor: 'Standalone Forensic Wing', name: 'Restricted Forensic Service Spine', short: ['FORENSIC', 'SPINE'], x1: 7.0, z1: -60.5, x2: 10.4, z2: -16.5, type: 'corridor', marker: 'Keypad 4812', info: 'Standalone 3.6m-wide steel-gray laboratory-tiled forensic corridor behind the Airlock Vestibule. Connects Coroner, Evidence Vault, Body Intake, Painting #18, Mortuary, Autopsy, and Detention.' },
+          { id: '1f_coroner', floor: 'Standalone Forensic Wing', name: 'Coroner’s Office & Records', short: ['CORONER', 'OFFICE'], x1: 10.4, z1: -24.5, x2: 16.6, z2: -17.5, type: 'pathology', info: 'Forensic coroner administrative office with case filing cabinets and specimen shelf.' },
+          { id: '1f_ev_vault', floor: 'Standalone Forensic Wing', name: 'Evidence & Specimen Vault', short: ['EVIDENCE', 'VAULT'], x1: 16.6, z1: -24.5, x2: 22.6, z2: -17.5, type: 'pathology', info: 'Pathology specimen storage room accessed through the Coroner’s Office.' },
+          { id: '1f_intake', floor: 'Standalone Forensic Wing', name: 'Body Intake & Bio-Decontam Bay', short: ['BODY INTAKE', 'DECONTAM'], x1: 10.4, z1: -30.5, x2: 18.4, z2: -25.5, type: 'pathology', info: 'Stainless intake transfer table and biohazard decontamination wash bay.' },
+          { id: '1f_det_vest', floor: 'Standalone Forensic Wing', name: 'Detention Security Vestibule', short: ['DET.', 'VEST.'], x1: 3.4, z1: -58.2, x2: 7.0, z2: -51.8, type: 'prison', info: 'Restricted 3.6m-wide security vestibule linking the standalone Forensic Spine west into the Prisoner Detention Block.' },
 
-          // POWER & UTILITY PLANT
-          { id: '1f_eserv', floor: '1F Mechanical', name: 'East Service Corridor', short: ['EAST', 'SERV.'], x1: 16.8, z1: -1.8, x2: 20.0, z2: 0.4, type: 'corridor', info: 'Connects North Cross-Corridor East end to Power & Utility Plant.' },
-          { id: '1f_power', floor: '1F Mechanical', name: 'Power & Utility Plant', short: ['POWER & UTILITY', 'PLANT'], x1: 20.0, z1: -10.1, x2: 31.0, z2: 0.4, type: 'utility', marker: 'Generator & 2F Key', info: 'Backup Diesel Generator, twin fuel tanks, HV switchgear, step-down transformer, and 2F Elevator Override Key.' },
-          { id: '1f_bstair', floor: '1F Mechanical', name: 'Basement Stairwell (1 Floor Down)', short: ['BASEMENT', 'STAIRS'], x1: 24.3, z1: -16.4, x2: 26.7, z2: -10.1, type: 'utility', info: '16 concrete steps descending to Sub-Level Basement portal.' },
+          // POWER & UTILITY PLANT (OLD NORTH FREIGHT SHAFT SEALED)
+          { id: '1f_eserv', floor: '1F Mechanical', name: 'East Service Corridor (Staff Only)', short: ['EAST', 'SERV.'], x1: 16.8, z1: -1.8, x2: 20.0, z2: 0.4, type: 'corridor', info: 'Entered via unlocked heavy swinging steel staff door at x = 16.8. The former north freight elevator shaft wall is permanently sealed; corridor continues east directly into the Power & Utility Plant.' },
+          { id: '1f_power', floor: '1F Mechanical', name: 'Power & Utility Plant', short: ['POWER & UTILITY', 'PLANT'], x1: 20.0, z1: -10.1, x2: 31.0, z2: 0.4, type: 'utility', marker: 'Generator & 2F Key', info: 'Entered via unlocked heavy steel door at x = 20.0. Backup Diesel Generator, twin fuel tanks, HV switchgear, step-down transformer, and 2F Elevator Override Key.' },
+          { id: '1f_bstair', floor: '1F Mechanical', name: 'Basement Stairwell (1 Floor Down)', short: ['BASEMENT', 'STAIRS'], x1: 24.3, z1: -16.4, x2: 26.7, z2: -10.1, type: 'utility', info: '16 concrete steps descending to Sub-Level Basement (B1-West Boiler Plant) portal.' },
 
           // PERIMETER WING: WARD 01 MALE (SW)
           { id: '1f_w1', floor: '1F Ward 01 (SW)', name: 'Ward 01 Male (8-Bed Bay)', short: ['WARD 01 MALE', '8-BED BAY'], x1: -39.4, z1: 0.4, x2: -17.4, z2: 15.4, type: 'ward', marker: 'Nurses Card', info: 'Entered from West Outpatient Corridor (Ward 01 Key). Contains Ward 01 Handover (CASE-03) and Nurses’ Station Keycard.' },
@@ -732,35 +754,38 @@
           { id: '1f_w2', floor: '1F Ward 02 (SE)', name: 'Ward 02 Female (8-Bed Bay)', short: ['WARD 02 FEMALE', '8-BED BAY'], x1: 16.8, z1: 0.4, x2: 38.8, z2: 15.4, type: 'ward', marker: 'Med Card + Marbas', info: 'Entered from East Outpatient Corridor (Ward 02 Key). Contains Medicine Storage Keycard, Bay 7 crooked curtain, and a Marbas sighting.' },
           { id: '1f_w2_bath', floor: '1F Ward 02 (SE)', name: 'Ward 2 Bathrooms (Female)', short: ['WARD 2', 'BATHS (F)'], x1: 38.8, z1: 0.4, x2: 46.8, z2: 15.4, type: 'ward', info: 'Female washroom with privacy changing stall, vanity counter, tubs, and Stall 2 with broken latch.' },
 
-          // PERIMETER WING: PRISONER DETENTION BLOCK (FAR NORTH-CENTRAL, LINKED TO FORENSIC SPINE)
-          { id: '1f_pr_entry', floor: '1F Detention (North)', name: 'Prisoner East Entry Hall', short: ['PRISON', 'ENTRY HALL'], x1: -5.6, z1: -58.2, x2: 4.4, z2: -51.8, type: 'prison', info: 'Intake corridor connecting Detention Security Vestibule to the Grand Central Cell Hall and Prisoner Sanatory.' },
-          { id: '1f_pr_san', floor: '1F Detention (North)', name: 'Prisoner Sanatory (Toilets & Bath)', short: ['PRISONER', 'SANATORY'], x1: -5.0, z1: -51.8, x2: 4.4, z2: -44.8, type: 'prison', info: 'Open-partition concrete/tile prisoner toilets, sinks, and dual wash tubs.' },
-          { id: '1f_pr_hall', floor: '1F Detention (North)', name: 'Grand Central Cell Hall', short: ['GRAND CELL HALL'], x1: -23.6, z1: -58.2, x2: -5.6, z2: -51.8, type: 'prison', info: 'Main barred-gate cell gallery flanked by North Cells 5–8 and South Cells 1–4.' },
-          { id: '1f_c5', floor: '1F Detention (North)', name: 'Solitary Cell 5 (Isolation)', short: ['SOLITARY', 'CELL 5'], x1: -23.6, z1: -63.4, x2: -19.1, z2: -58.2, type: 'prison', info: 'Heavy isolation cell with central bolted restraint table and iron cuffs.' },
-          { id: '1f_c6', floor: '1F Detention (North)', name: 'Cell 6', short: ['CELL 6'], x1: -19.1, z1: -63.4, x2: -14.6, z2: -58.2, type: 'prison', info: 'Detention cell with sliding steel bar gate and concrete bunk.' },
-          { id: '1f_c7', floor: '1F Detention (North)', name: 'Cell 7', short: ['CELL 7'], x1: -14.6, z1: -63.4, x2: -10.1, z2: -58.2, type: 'prison', info: 'Detention cell with sliding steel bar gate.' },
-          { id: '1f_c8', floor: '1F Detention (North)', name: 'Cell 8', short: ['CELL 8'], x1: -10.1, z1: -63.4, x2: -5.6, z2: -58.2, type: 'prison', info: 'Detention cell with sliding steel bar gate.' },
-          { id: '1f_c4', floor: '1F Detention (North)', name: 'Cell 4', short: ['CELL 4'], x1: -23.6, z1: -51.8, x2: -19.1, z2: -46.6, type: 'prison', info: 'South row detention cell.' },
-          { id: '1f_c3', floor: '1F Detention (North)', name: 'Cell 3', short: ['CELL 3'], x1: -19.1, z1: -51.8, x2: -14.6, z2: -46.6, type: 'prison', info: 'South row detention cell.' },
-          { id: '1f_c2', floor: '1F Detention (North)', name: 'Cell 2', short: ['CELL 2'], x1: -14.6, z1: -51.8, x2: -10.1, z2: -46.6, type: 'prison', info: 'South row detention cell.' },
-          { id: '1f_c1', floor: '1F Detention (North)', name: 'Cell 1', short: ['CELL 1'], x1: -10.1, z1: -51.8, x2: -5.6, z2: -46.6, type: 'prison', info: 'South row detention cell.' },
-          { id: '1f_guards', floor: '1F Detention (North)', name: 'Cell Guards Control Booth', short: ['CELL GUARDS', 'CONTROL BOOTH'], x1: -30.1, z1: -61.2, x2: -23.6, z2: -48.8, type: 'prison', marker: 'Heavy Torch', info: 'Armored-glass guard station with 3-screen CRT surveillance monitors, CASE-06 Lockdown Log, and Heavy Inspection Torch [Q].' },
+          // PERIMETER WING: PRISONER DETENTION BLOCK (LINKED TO STANDALONE FORENSIC WING)
+          { id: '1f_pr_entry', floor: '1F Detention (North)', name: 'Prisoner East Entry Hall', short: ['PRISON', 'ENTRY HALL'], x1: -6.6, z1: -58.2, x2: 3.4, z2: -51.8, type: 'prison', info: 'Intake corridor connecting Standalone Forensic Detention Vestibule to the Grand Central Cell Hall and Prisoner Sanatory.' },
+          { id: '1f_pr_san', floor: '1F Detention (North)', name: 'Prisoner Sanatory (Toilets & Bath)', short: ['PRISONER', 'SANATORY'], x1: -6.0, z1: -51.8, x2: 3.4, z2: -44.8, type: 'prison', info: 'Open-partition concrete/tile prisoner toilets, sinks, and dual wash tubs.' },
+          { id: '1f_pr_hall', floor: '1F Detention (North)', name: 'Grand Central Cell Hall', short: ['GRAND CELL HALL'], x1: -24.6, z1: -58.2, x2: -6.6, z2: -51.8, type: 'prison', info: 'Main barred-gate cell gallery flanked by North Cells 5–8 and South Cells 1–4.' },
+          { id: '1f_c5', floor: '1F Detention (North)', name: 'Solitary Cell 5 (Isolation)', short: ['SOLITARY', 'CELL 5'], x1: -24.6, z1: -63.4, x2: -20.1, z2: -58.2, type: 'prison', info: 'Heavy isolation cell with central bolted restraint table and iron cuffs.' },
+          { id: '1f_c6', floor: '1F Detention (North)', name: 'Cell 6', short: ['CELL 6'], x1: -20.1, z1: -63.4, x2: -15.6, z2: -58.2, type: 'prison', info: 'Detention cell with sliding steel bar gate and concrete bunk.' },
+          { id: '1f_c7', floor: '1F Detention (North)', name: 'Cell 7', short: ['CELL 7'], x1: -15.6, z1: -63.4, x2: -11.1, z2: -58.2, type: 'prison', info: 'Detention cell with sliding steel bar gate.' },
+          { id: '1f_c8', floor: '1F Detention (North)', name: 'Cell 8', short: ['CELL 8'], x1: -11.1, z1: -63.4, x2: -6.6, z2: -58.2, type: 'prison', info: 'Detention cell with sliding steel bar gate.' },
+          { id: '1f_c4', floor: '1F Detention (North)', name: 'Cell 4', short: ['CELL 4'], x1: -24.6, z1: -51.8, x2: -20.1, z2: -46.6, type: 'prison', info: 'South row detention cell.' },
+          { id: '1f_c3', floor: '1F Detention (North)', name: 'Cell 3', short: ['CELL 3'], x1: -20.1, z1: -51.8, x2: -15.6, z2: -46.6, type: 'prison', info: 'South row detention cell.' },
+          { id: '1f_c2', floor: '1F Detention (North)', name: 'Cell 2', short: ['CELL 2'], x1: -15.6, z1: -51.8, x2: -11.1, z2: -46.6, type: 'prison', info: 'South row detention cell.' },
+          { id: '1f_c1', floor: '1F Detention (North)', name: 'Cell 1', short: ['CELL 1'], x1: -11.1, z1: -51.8, x2: -6.6, z2: -46.6, type: 'prison', info: 'South row detention cell.' },
+          { id: '1f_guards', floor: '1F Detention (North)', name: 'Cell Guards Control Booth', short: ['CELL GUARDS', 'CONTROL BOOTH'], x1: -31.1, z1: -61.2, x2: -24.6, z2: -48.8, type: 'prison', marker: 'Heavy Torch', info: 'Armored-glass guard station with 3-screen CRT surveillance monitors, CASE-06 Lockdown Log, and Heavy Inspection Torch [Q].' },
 
-          // PERIMETER WING: MORTUARY 01 & COLD STORAGE (NE)
-          { id: '1f_mort', floor: '1F Mortuary (NE)', name: 'Mortuary 01', short: ['MORTUARY 01'], x1: 9.4, z1: -48.5, x2: 25.4, z2: -32.5, type: 'evidence', marker: '1976 Ash Pit', info: 'Locked with Mortuary 01 Key (Room Z). Features cadaver drawers, Cold Storage Key, Mortuary Register (1976-D2), and SE Sealed Incinerator Ash Pit containing Elena V.’s 1976-Delta remains.' },
-          { id: '1f_cold', floor: '1F Mortuary (NE)', name: 'Cold Storage Freezer (-18°C)', short: ['COLD', 'STORAGE'], x1: 25.4, z1: -48.5, x2: 33.4, z2: -32.5, type: 'pathology', marker: 'Exit Key', info: 'Locked with Cold Storage Key. Holds Final Clearance (CASE-10) and Main Entrance Exit Key.' },
+          // PERIMETER WING: MORTUARY 01 & COLD STORAGE (LINKED TO STANDALONE FORENSIC WING)
+          { id: '1f_mort', floor: '1F Mortuary (NE)', name: 'Mortuary 01', short: ['MORTUARY 01'], x1: 10.4, z1: -48.5, x2: 26.4, z2: -32.5, type: 'evidence', marker: '1976 Ash Pit', info: 'Locked with Mortuary 01 Key (Room Z). Features cadaver drawers, Cold Storage Key, Mortuary Register (1976-D2), and SE Sealed Incinerator Ash Pit containing Elena V.’s 1976-Delta remains.' },
+          { id: '1f_cold', floor: '1F Mortuary (NE)', name: 'Cold Storage Freezer (-18°C)', short: ['COLD', 'STORAGE'], x1: 26.4, z1: -48.5, x2: 34.4, z2: -32.5, type: 'pathology', marker: 'Exit Key', info: 'Locked with Cold Storage Key. Holds Final Clearance (CASE-10) and Main Entrance Exit Key.' },
 
-          // PERIMETER WING: AUTOPSY & ROOM Z (FAR NE)
-          { id: '1f_auto', floor: '1F Autopsy (NE)', name: 'Autopsy & Prepare Room (Private OR)', short: ['AUTOPSY &', 'PREPARE ROOM'], x1: 9.4, z1: -66.5, x2: 25.4, z2: -50.5, type: 'evidence', marker: 'Surgical Records', info: 'Requires Service Breaker + Keypad 4812 + Autopsy Passkey. Site of Elizabeth Franklin’s 1978 Surgical Records and a Marbas sighting.' },
-          { id: '1f_roomz', floor: '1F Autopsy (NE)', name: 'Room Z Observation Office', short: ['ROOM Z', 'OBS.'], x1: 25.4, z1: -66.5, x2: 31.4, z2: -50.5, type: 'pathology', marker: 'Exorcism I + Mort Key', info: 'Glass-walled office overlooking Autopsy Hall. Contains Pathology Log (1978-OR), Father Alvaro’s Exorcism Notes Part I, and Mortuary 01 Key.' }
+          // PERIMETER WING: AUTOPSY & ROOM Z (LINKED TO STANDALONE FORENSIC WING)
+          { id: '1f_auto', floor: '1F Autopsy (NE)', name: 'Autopsy & Prepare Room (Private OR)', short: ['AUTOPSY &', 'PREPARE ROOM'], x1: 10.4, z1: -66.5, x2: 26.4, z2: -50.5, type: 'evidence', marker: 'Surgical Records', info: 'Requires Service Breaker + Keypad 4812 + Autopsy Passkey. Site of Elizabeth Franklin’s 1978 Surgical Records and a Marbas sighting.' },
+          { id: '1f_roomz', floor: '1F Autopsy (NE)', name: 'Room Z Observation Office', short: ['ROOM Z', 'OBS.'], x1: 26.4, z1: -66.5, x2: 32.4, z2: -50.5, type: 'pathology', marker: 'Exorcism I + Mort Key', info: 'Glass-walled office overlooking Autopsy Hall. Contains Pathology Log (1978-OR), Father Alvaro’s Exorcism Notes Part I, and Mortuary 01 Key.' }
         ],
         doors: [
           { x: 0, z: 18.4, o: 'x', portal: true, label: 'MAIN EXIT' },
           { x: -17.4, z: 5.2, o: 'z', portal: true },
           { x: 16.8, z: 3.2, o: 'z', portal: true },
-          { x: 4.4, z: -55.0, o: 'z', portal: true },
-          { x: 9.4, z: -40.5, o: 'z', portal: true },
-          { x: 9.4, z: -58.5, o: 'z', portal: true },
+          { x: 8.7, z: -10.5, o: 'x', portal: true, label: 'FORENSIC PORTAL' },
+          { x: 11.2, z: -14.1, o: 'z', portal: true, label: 'TO B1-E' },
+          { x: 8.7, z: -16.5, o: 'x' },
+          { x: 3.4, z: -55.0, o: 'z', portal: true },
+          { x: 10.4, z: -40.5, o: 'z', portal: true },
+          { x: 10.4, z: -58.5, o: 'z', portal: true },
           { x: 14.4, z: 10.9, o: 'z', portal: true },
           { x: 25.5, z: -16.3, o: 'x', portal: true, label: 'TO B1' },
           { x: -15.8, z: 13.0, o: 'x' },
@@ -777,36 +802,41 @@
           { x: -2.5, z: -1.8, o: 'x' },
           { x: 1.3, z: -1.8, o: 'x' },
           { x: 5.1, z: -1.8, o: 'x' },
-          { x: 12.1, z: -1.8, o: 'x' },
-          { x: 1.7, z: -10.5, o: 'x' },
-          { x: 8.2, z: -10.5, o: 'x', label: 'FORENSIC WING' },
-          { x: -16.1, z: -7.5, o: 'x' },
-          { x: -13.3, z: -12.0, o: 'x' },
-          { x: -10.3, z: -12.0, o: 'x' },
-          { x: -14.3, z: -14.0, o: 'x' },
-          { x: -6.4, z: -13.75, o: 'z' },
-          { x: -7.7, z: -15.5, o: 'x' },
-          { x: -24.7, z: -15.5, o: 'x' },
+          { x: 13.0, z: -1.8, o: 'x' },
+          { x: 0.8, z: -10.5, o: 'x' },
+          { x: -16.5, z: -7.5, o: 'x', portal: true, label: 'INPATIENT' },
+          { x: -13.35, z: -12.0, o: 'x' },
+          { x: -10.45, z: -12.0, o: 'x' },
+          { x: -27.6, z: -12.0, o: 'x' },
+          { x: -31.6, z: -13.75, o: 'z' },
+          { x: -20.4, z: -14.0, o: 'x' },
+          { x: -9.0, z: -13.75, o: 'z' },
+          { x: -12.2, z: -15.5, o: 'x' },
+          { x: -29.9, z: -15.5, o: 'x' },
+          { x: -29.9, z: -34.5, o: 'x' },
+          { x: -29.9, z: -37.5, o: 'x' },
+          { x: 16.8, z: -0.7, o: 'z' },
           { x: 20.0, z: -0.7, o: 'z' },
           { x: 25.5, z: -10.1, o: 'x' },
           { x: -39.4, z: 7.9, o: 'z' },
           { x: 38.8, z: 7.9, o: 'z' },
-          { x: 9.4, z: -21.0, o: 'z' },
-          { x: 15.4, z: -21.0, o: 'z' },
-          { x: 9.4, z: -28.0, o: 'z' },
-          { x: 25.4, z: -40.5, o: 'z' },
-          { x: 25.4, z: -62.7, o: 'z' }
+          { x: 10.4, z: -21.0, o: 'z' },
+          { x: 16.6, z: -21.0, o: 'z' },
+          { x: 10.4, z: -28.0, o: 'z' },
+          { x: 26.4, z: -40.5, o: 'z' },
+          { x: 26.4, z: -62.7, o: 'z' }
         ],
         markers: [
           { x: 15.8, z: 15.6, label: 'Crucifix' },
           { x: 1.85, z: 8.7, label: 'OPD Key' },
           { x: 1.3, z: -5.5, label: '4812' },
-          { x: 5.8, z: -10.0, label: 'Breaker' },
+          { x: 6.4, z: -10.0, label: 'Breaker' },
           { x: -12.2, z: -4.4, label: '30A/20A Fuses' },
-          { x: -4.1, z: -26.75, label: 'Prison Key' },
-          { x: -26.8, z: -55.0, label: 'Heavy Torch' },
-          { x: 20.0, z: -56.3, label: '1978 Records' },
-          { x: 23.2, z: -34.4, label: '1976 Ash Pit' }
+          { x: -8.3, z: -26.75, label: 'Prison Key' },
+          { x: -29.9, z: -39.5, label: 'ISO-12 Log' },
+          { x: -27.8, z: -55.0, label: 'Heavy Torch' },
+          { x: 21.0, z: -56.3, label: '1978 Records' },
+          { x: 24.2, z: -34.4, label: '1976 Ash Pit' }
         ]
       },
 
@@ -926,6 +956,42 @@
           { x: -8.1, z: 0.15, label: 'Marbas' },
           { x: 12.2, z: -10.8, label: 'Thorne Lab' },
           { x: 2.2, z: -2.8, label: '20A Box' }
+        ]
+      },
+
+      'b1e': {
+        svgId: 'svgB1E',
+        viewW: 50,
+        rooms: [
+          { id: 'b1e_elev', floor: 'Sub-Level B1-East', name: 'Staff Service / Freight Elevator Cab (B1-E ↔ Forensic 1F)', short: ['FREIGHT LIFT', 'TO FORENSIC'], x1: 11.4, z1: 10.0, x2: 14.6, z2: 13.8, type: 'utility', info: 'Large ribbed-steel staff freight elevator (4,000 lbs cap.) with dual flickering wire-caged ceiling lamps. Returns directly to the Forensic Wing Airlock (Floor 1F).' },
+          { id: 'b1e_recv', floor: 'Sub-Level B1-East', name: 'Freight Lift Vestibule & Receiving Bay', short: ['RECEIVING BAY', 'LIFT VESTIBULE'], x1: 8.0, z1: 2.6, x2: 19.0, z2: 10.0, type: 'corridor', info: 'Receiving dock vestibule housing dual independent zone light switches (East & West circuits), receiving scale/desk, hand truck, and spare battery.' },
+          { id: 'b1e_chem', floor: 'Sub-Level B1-East', name: 'Chemical & Cold Solvent Storage', short: ['CHEMICAL', 'STORAGE'], x1: 14.6, z1: 10.0, x2: 19.0, z2: 14.0, type: 'pathology', info: 'Vented flammable solvent alcove with sealed 55-gallon drums and safety shelving.' },
+          { id: 'b1e_break', floor: 'Sub-Level B1-East', name: 'Orderly Break & Locker Alcove', short: ['ORDERLY BREAK', '& LOCKERS'], x1: 0.0, z1: 2.6, x2: 8.0, z2: 10.0, type: 'clinical', info: 'Tiled staff break room with lockers, oak bench, lunch table, coffee station, and spare battery.' },
+          { id: 'b1e_switch', floor: 'Sub-Level B1-East', name: 'Electrical Switchgear & Pump Annex', short: ['SWITCHGEAR', '& PUMP ANNEX'], x1: -9.0, z1: 2.6, x2: 0.0, z2: 11.0, type: 'utility', info: 'High-voltage distribution cabinets, step-down feeder conduits, and transfer pump manifolds.' },
+          { id: 'b1e_sump', floor: 'Sub-Level B1-East', name: 'Flooded Sump & Drainage Passage', short: ['FLOODED SUMP', '& DRAINAGE'], x1: -18.0, z1: 2.6, x2: -9.0, z2: 11.0, type: 'utility', info: 'Standing seepage water basin, drainage gratings, and concrete overflow walls.' },
+          { id: 'b1e_gallery', floor: 'Sub-Level B1-East', name: 'Central Sub-Level Service Gallery & 1974 Bulkhead', short: ['CENTRAL SUB-LEVEL SERVICE GALLERY'], x1: -23.0, z1: -2.6, x2: 19.0, z2: 2.6, type: 'corridor', marker: 'ENG-74 · Bulkhead', info: '42-meter freight corridor terminating west at the reinforced October 1974 concrete bulkhead sealing all passage to the Boiler Plant. Holds Bulkhead Seal Order (ENG-74).' },
+          { id: 'b1e_dock', floor: 'Sub-Level B1-East', name: 'Freight Ramp & Street Roll-Up Dock', short: ['STREET LOADING', 'ROLL-UP DOCK'], x1: 10.0, z1: -12.0, x2: 19.0, z2: -2.6, type: 'utility', info: 'Sealed exterior corrugated roll-up shutter, pallet crate stacks, and truck-height loading apron.' },
+          { id: 'b1e_supply', floor: 'Sub-Level B1-East', name: 'Bulk Medical & Sterile Supply Depot', short: ['BULK MEDICAL', 'SUPPLY DEPOT'], x1: 0.0, z1: -12.0, x2: 10.0, z2: -2.6, type: 'clinical', info: 'Rows of industrial steel racking stacked with surgical gauze crates, linens, and ward supply cartons.' },
+          { id: 'b1e_vault', floor: 'Sub-Level B1-East', name: 'Sealed Patient Records & Microfilm Vault', short: ['RECORDS &', 'MICROFILM VAULT'], x1: -10.0, z1: -12.0, x2: 0.0, z2: -2.6, type: 'evidence', marker: 'INV-78 Manifest', info: '1964–1978 banker-box archive shelving, microfilm reading table, Microfilm Transfer Manifest (INV-78), and spare battery.' },
+          { id: 'b1e_yard', floor: 'Sub-Level B1-East', name: 'Decommissioned Equipment & Gurney Yard', short: ['EQUIPMENT &', 'GURNEY YARD'], x1: -20.0, z1: -12.0, x2: -10.0, z2: -2.6, type: 'utility', info: 'Retired rolling gurneys, broken steel bed frames, wrapped hospital carts, and crate stacks.' }
+        ],
+        doors: [
+          { x: 13.0, z: 10.0, o: 'x', portal: true, label: 'TO 1F' },
+          { x: 16.8, z: 10.0, o: 'x' },
+          { x: 13.5, z: 2.6, o: 'x' },
+          { x: 4.0, z: 2.6, o: 'x' },
+          { x: -4.5, z: 2.6, o: 'x' },
+          { x: -13.5, z: 2.6, o: 'x' },
+          { x: 14.5, z: -2.6, o: 'x' },
+          { x: 5.0, z: -2.6, o: 'x' },
+          { x: -5.0, z: -2.6, o: 'x' },
+          { x: -15.0, z: -2.6, o: 'x' }
+        ],
+        markers: [
+          { x: -22.6, z: 0, label: '1974 Bulkhead' },
+          { x: -20.1, z: -1.2, label: 'ENG-74' },
+          { x: -4.65, z: -6.36, label: 'INV-78' },
+          { x: 13.0, z: 11.9, label: 'Freight Lift' }
         ]
       }
     };
@@ -1238,7 +1304,8 @@
       const allRooms = [
         ...FLOORS['1f'].rooms.map((r) => ({ ...r, fKey: '1f' })),
         ...FLOORS['2f'].rooms.map((r) => ({ ...r, fKey: '2f' })),
-        ...FLOORS['b1'].rooms.map((r) => ({ ...r, fKey: 'b1' }))
+        ...FLOORS['b1'].rooms.map((r) => ({ ...r, fKey: 'b1' })),
+        ...FLOORS['b1e'].rooms.map((r) => ({ ...r, fKey: 'b1e' }))
       ];
 
       let lastFloor = '';
@@ -1278,11 +1345,14 @@
         dirNodes.set(room.id, btn);
         container.appendChild(btn);
       }
+
+      document.getElementById('roomCountLine').textContent = `${allRooms.length} named spaces · Scale 1m = 1 world unit`;
     }
 
     renderFloor('1f');
     renderFloor('2f');
     renderFloor('b1');
+    renderFloor('b1e');
     buildDirectory();
 
     // Floor filter tabs
@@ -1309,7 +1379,11 @@
         if (svgNode) svgNode.classList.toggle('dimmed', Boolean(q && !match));
         if (match) matchCount++;
       }
-      const totalSpaces = FLOORS['1f'].rooms.length + FLOORS['2f'].rooms.length + FLOORS['b1'].rooms.length;
+      const totalSpaces =
+        FLOORS['1f'].rooms.length +
+        FLOORS['2f'].rooms.length +
+        FLOORS['b1'].rooms.length +
+        FLOORS['b1e'].rooms.length;
       document.getElementById('roomCountLine').textContent = q
         ? `${matchCount} matching spaces · Scale 1m = 1 world unit`
         : `${totalSpaces} named spaces · Scale 1m = 1 world unit`;
